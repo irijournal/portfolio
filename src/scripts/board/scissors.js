@@ -8,8 +8,8 @@ import { maskFromModel } from './cut.js';
 const engineFile = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/scissors.bin`;
 const TOTAL = 9_140_000; // bytes of both files together
 
-async function download(url, onBytes) {
-  const response = await fetch(url);
+async function download(url, onBytes, signal) {
+  const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`${response.status} ${url}`);
   const reader = response.body.getReader();
   const chunks = [];
@@ -25,7 +25,11 @@ async function download(url, onBytes) {
 export async function getScissors(onProgress) {
   let bytes = 0;
   const count = (more) => onProgress(Math.min(1, (bytes += more) / TOTAL));
-  const [packed, model] = await Promise.all([download(engineFile, count), download(modelFile, count)]);
+  const both = new AbortController(); // if one file fails, stop the other
+  const [packed, model] = await Promise.all([engineFile, modelFile].map((url) => download(url, count, both.signal))).catch((error) => {
+    both.abort();
+    throw error;
+  });
 
   const engine = await new Response(packed.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const engineUrl = URL.createObjectURL(new Blob([engine], { type: 'application/wasm' }));

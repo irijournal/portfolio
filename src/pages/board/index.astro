@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import Base from '../../layouts/Base.astro';
 import board from '../../data/board.json';
-import { at } from '../../lib/site';
+import { at, mailbox } from '../../lib/site';
 
 type Thing = { id: string; x: number; y: number; size: number; turn: number; src?: string; mask?: string; alt?: string; ratio?: number; words?: string; paper?: string };
 
@@ -13,10 +13,11 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
 ---
 
 <Base title="Board" description="Stickers cut out of photos, and a few words, stuck on a board.">
-  <!-- Photos are cut on this device. This rule stops the page from sending them anywhere. -->
-  {import.meta.env.PROD && <meta slot="head" http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; img-src 'self' blob: data:" />}
+  <!-- Photos are cut on this device. This rule stops the page from sending anything anywhere, except to the mailbox behind the Send button. -->
+  {import.meta.env.PROD && <meta slot="head" http-equiv="Content-Security-Policy" content={`connect-src 'self' blob: data:${mailbox && ' https://script.google.com https://script.googleusercontent.com'}; img-src 'self' blob: data:`} />}
 
   <h1>Board</h1>
+  {mailbox && <p class="intro">Stick a photo or a few words here, and send it to me.</p>}
 
   <div class="board">
     <div class="sheet">
@@ -39,9 +40,10 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
     <input id="photo" class="unseen" type="file" accept="image/*" />
     <label class="pill" for="photo">Add a photo</label>
     <button class="add-words" type="button">Add words</button>
+    {mailbox && <button class="send-it" type="button" hidden>Send to Deeksha</button>}
     <button class="publish" type="button" hidden>Save for everyone</button>
   </div>
-  <p class="note soft" role="status">What you add stays on this device.</p>
+  <p class="note soft" role="status">{mailbox ? 'Only you see what you add, until you send it.' : 'What you add stays on this device.'}</p>
 
   <dialog class="table" aria-labelledby="hint">
     <form method="dialog">
@@ -64,6 +66,21 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
       </div>
     </form>
   </dialog>
+
+  {mailbox && (
+    <dialog class="send" aria-labelledby="send-what" data-to={mailbox}>
+      <form>
+        <img alt="Your board" />
+        <p id="send-what" role="status" tabindex="-1" autofocus>Deeksha will get this picture by email.</p>
+        <label for="from">Your name, if you like</label>
+        <input id="from" maxlength="60" autocomplete="name" />
+        <div class="adding">
+          <button class="pill">Send</button>
+          <button type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  )}
 
   <script type="application/json" id="site-board" is:inline set:html={JSON.stringify({ version, things }).replace(/</g, '\\u003c')} />
 </Base>
@@ -102,6 +119,7 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
     line-height: 1.15;
     letter-spacing: -0.01em;
     white-space: pre-wrap;
+    overflow-wrap: break-word;
     box-shadow: 0 0.05em 0.14em rgb(16 44 92 / 0.34);
   }
   .herb { background: var(--sunny-herb); }
@@ -120,9 +138,10 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
   .adding { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 20px; }
   .adding button, .note button { padding: 6px 0; border: 0; background: none; cursor: pointer; }
   .adding button:hover, .note button { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.24em; }
-  .adding .publish[hidden] { display: none; }
+  .adding button[hidden] { display: none; }
   .adding .pill { padding: 8px 22px; border-radius: 99px; background: var(--sunny-herb); color: var(--deep-harbor); line-height: 1.4; cursor: pointer; }
-  .adding .pill:hover { text-decoration: none; }
+  .adding .send-it { padding: 8px 22px; border-radius: 99px; background: var(--ink); color: var(--ground); line-height: 1.4; }
+  .adding :is(.pill, .send-it):hover { text-decoration: none; }
   .adding .pill:disabled { opacity: 0.45; cursor: default; }
   #photo:focus-visible + .pill { outline: 2px solid var(--ink); outline-offset: 3px; }
   .note { margin-top: 10px; }
@@ -145,6 +164,13 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
   .say { width: min(100% - 44px, 420px); border-radius: 6px; }
   .say textarea { display: block; width: 100%; margin-top: 8px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--soft); border-radius: 0; background: none; font-size: 1.65rem; line-height: 1.3; resize: none; }
   .say textarea:focus { outline: 0; border-bottom-color: var(--ink); box-shadow: 0 1px var(--ink); }
+
+  .send { width: min(100% - 44px, 380px); border-radius: 6px; }
+  .send img { display: block; width: clamp(120px, 52svh - 120px, 100%); margin: 0 auto 18px; border-radius: 3px; }
+  .send p { outline: 0; }
+  .send label { display: block; margin-top: 14px; color: var(--soft); }
+  .send input { display: block; width: 100%; padding: 6px 0; border: 0; border-bottom: 1px solid var(--soft); border-radius: 0; background: none; }
+  .send input:focus { outline: 0; border-bottom-color: var(--ink); box-shadow: 0 1px var(--ink); }
 
   @media (min-width: 800px) {
     .table { width: 720px; height: fit-content; max-height: 94vh; padding: 30px; border-radius: 6px; }

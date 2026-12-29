@@ -1,0 +1,95 @@
+// Makes one picture of the whole board and posts it to the mailbox. Nothing leaves this device before Send is pressed.
+import { canvas } from './cut.js';
+
+const WIDE = 1200;
+const TALL = 1500;
+
+export async function takePicture(things, elements, sheet) {
+  await Promise.all([...sheet.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
+  const c = canvas(WIDE, TALL);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = getComputedStyle(sheet).backgroundColor;
+  ctx.fillRect(0, 0, WIDE, TALL);
+
+  for (const thing of things) {
+    const el = elements.get(thing.id);
+    ctx.save();
+    ctx.translate((thing.x / 1000) * WIDE, (thing.y / 1250) * TALL);
+    ctx.rotate((thing.turn * Math.PI) / 180);
+    if (thing.words) drawWords(ctx, el, WIDE / sheet.clientWidth);
+    else {
+      const img = el.firstElementChild;
+      const w = (thing.size / 1000) * WIDE;
+      if (img.naturalWidth) ctx.drawImage(img, -w / 2, (-w * thing.ratio) / 2, w, w * thing.ratio);
+    }
+    ctx.restore();
+  }
+  return c.toDataURL('image/jpeg', 0.9);
+}
+
+// The same strip of paper as on the page, with the lines broken in the same places.
+function drawWords(ctx, el, zoom) {
+  const style = getComputedStyle(el);
+  const em = parseFloat(style.fontSize) * zoom;
+  const px = (value) => parseFloat(value) * zoom || 0;
+  const left = -px(el.offsetWidth) / 2;
+  const top = -px(el.offsetHeight) / 2;
+
+  ctx.shadowColor = 'rgba(16, 44, 92, 0.34)';
+  ctx.shadowOffsetY = em * 0.05;
+  ctx.shadowBlur = em * 0.14;
+  ctx.fillStyle = style.backgroundColor;
+  ctx.fillRect(left, top, -left * 2, -top * 2);
+  ctx.shadowColor = 'transparent';
+
+  ctx.font = `${style.fontWeight} ${em}px ${style.fontFamily}`;
+  ctx.letterSpacing = `${px(style.letterSpacing)}px`;
+  ctx.fillStyle = style.color;
+  const line = px(style.lineHeight);
+  const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = ctx.measureText('x');
+  linesOf(el).forEach((text, i) => {
+    ctx.fillText(text, left + px(style.paddingLeft), top + px(style.paddingTop) + line * i + (line - up - down) / 2 + up);
+  });
+}
+
+// Ask the browser where it broke the lines, on a copy that isn't turned.
+function linesOf(el) {
+  const copy = el.cloneNode(true);
+  copy.removeAttribute('id');
+  copy.style.rotate = '0deg';
+  copy.style.visibility = 'hidden';
+  el.after(copy);
+  const node = copy.firstChild;
+  const range = document.createRange();
+  const lines = [];
+  let i = 0;
+  for (const paragraph of node.data.split('\n')) {
+    lines.push('');
+    let last = null;
+    for (const letter of paragraph) {
+      range.setStart(node, i);
+      range.setEnd(node, (i += letter.length));
+      const box = [...range.getClientRects()].findLast((one) => one.width);
+      if (box && last && box.top > last.top + last.height / 2) lines.push('');
+      if (box) last = box;
+      lines[lines.length - 1] += letter;
+    }
+    i++; // the line break itself
+  }
+  copy.remove();
+  return lines;
+}
+
+// Answers "sent", "full" when there were too many today, or "failed".
+export async function post(to, picture, from, signal) {
+  try {
+    // Sent as plain text, because Google's web apps refuse the question browsers ask before sending JSON.
+    const response = await fetch(to, { method: 'POST', body: JSON.stringify({ picture, from }), signal });
+    const answer = (await response.text()).trim();
+    return ['sent', 'full'].includes(answer) ? answer : 'failed';
+  } catch (error) {
+    console.warn(error);
+    return 'failed';
+  }
+}

@@ -48,11 +48,25 @@ What a visitor sticks on the board stays on their own phone. Yours can be for ev
 3. Press **Save for everyone**. You get a file called `board.json`.
 4. On GitHub, go to `src/data`, choose **Add file**, then **Upload files**, and give it that file.
 
+## Get the board by email
+
+When this is set up, anyone can press **Send to Deeksha** on the board, and a picture of what they made arrives in your Gmail. You set it up once, on a laptop.
+
+1. Sign in to the Gmail that should get the pictures. Open [script.google.com](https://script.google.com) and choose **New project**.
+2. Delete what is there. Paste everything from [`tools/board-mail.gs`](tools/board-mail.gs), and save.
+3. Choose **Deploy**, then **New deployment**. Press the gear and pick **Web app**. Under **Who has access**, choose **Anyone**. Press **Deploy**.
+4. Google asks for permission. It says the app isn’t verified, because you just made it yourself: choose **Advanced**, then **Go to** your project, tick what it asks for, and continue.
+5. Copy the **Web app URL**. Opened in a browser, it should say “The mailbox is ready.” Put it between the quotes after `mailbox =` in `src/lib/site.ts`.
+
+Your email address never appears on the website. At most 50 pictures arrive in a day. To stop them all, empty the quotes again.
+
 ## Go live
 
 1. In this repository on GitHub, open **Settings**, then **Pages**.
 2. Under **Source**, choose **GitHub Actions**.
-3. Every change to the `main` branch now goes live by itself.
+3. Every change now goes live by itself. The **Actions** tab shows each one: a green tick means it worked.
+
+Only the repository’s default branch goes live (the one GitHub opens first). Other branches are built as a check.
 
 To use your own address, fill in **Custom domain** on the same page. Nothing in the code needs to change.
 

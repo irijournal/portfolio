@@ -17,7 +17,7 @@ let heard = () => {}; // who wants to know about the download
 function fetchScissors() {
   scissors ??= import('./scissors.js')
     .then(({ getScissors }) => getScissors((share) => { fetched = share; heard(); }))
-    .catch((error) => { scissors = null; throw error; });
+    .catch((error) => { scissors = null; fetched = 0; heard = () => {}; throw error; });
   return scissors;
 }
 
