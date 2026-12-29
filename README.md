@@ -31,15 +31,10 @@ What a visitor sticks on the board stays on their own phone. Yours can be for ev
 
 ## Get the board by email
 
-Until this is set up, **Send** on the board opens the visitor's own share menu, and they choose who gets the picture. After it is set up, the button says **Send to Deeksha**, and the picture arrives in your Gmail. You set it up once, on a laptop.
+In Pages CMS, open **Board** and look at **Mailbox code**.
 
-1. Sign in to the Gmail that should get the pictures. Open [script.google.com](https://script.google.com) and choose **New project**.
-2. Delete what is there. Paste everything from [`tools/board-mail.gs`](tools/board-mail.gs), and save.
-3. Choose **Deploy**, then **New deployment**. Press the gear and pick **Web app**. Under **Who has access**, choose **Anyone**. Press **Deploy**.
-4. Google asks for permission. It says the app isn’t verified, because you just made it yourself: choose **Advanced**, then **Go to** your project, tick what it asks for, and continue.
-5. Copy the **Web app URL**. Opened in a browser, it should say “The mailbox is ready.” In Pages CMS, open **Board**, paste it under **Mailbox link**, and save.
-
-Your email address never appears on the website. At most 50 pictures arrive in a day. To stop them all, empty that box again.
+- With a code in it, the board says **Send to Deeksha**, and [FormSubmit](https://formsubmit.co) emails you the picture. The code stands for your address, so the address itself is nowhere on the website.
+- While it is empty, **Send** opens the visitor’s own share menu.
 
 ## Go live
 

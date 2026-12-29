@@ -103,15 +103,17 @@ export async function share(file) {
   return true;
 }
 
-// Answers "sent", "full" when there were too many today, or "failed".
+// Hands the picture to FormSubmit, which emails it on. Answers whether it was taken.
 export async function post(to, picture, from, signal) {
+  const letter = new FormData();
+  letter.append('_subject', `${from || 'Someone'} made something on your board`);
+  letter.append('name', from || 'Someone');
+  letter.append('attachment', asFile(picture));
   try {
-    // Sent as plain text, because Google's web apps refuse the question browsers ask before sending JSON.
-    const response = await fetch(to, { method: 'POST', body: JSON.stringify({ picture, from }), signal });
-    const answer = (await response.text()).trim();
-    return ['sent', 'full'].includes(answer) ? answer : 'failed';
+    const response = await fetch(to, { method: 'POST', body: letter, headers: { Accept: 'application/json' }, signal });
+    return String((await response.json()).success) === 'true';
   } catch (error) {
     console.warn(error);
-    return 'failed';
+    return false;
   }
 }

@@ -444,21 +444,22 @@ sending.querySelector('form').addEventListener('submit', async (event) => {
     return;
   }
   leaving = new AbortController();
-  const late = setTimeout(() => leaving.abort(), 90_000);
+  const slow = setTimeout(() => (what.textContent = messages.wait), 4000);
+  const late = setTimeout(() => leaving.abort(), 180_000);
   go.disabled = true;
   go.textContent = messages.sending;
-  const answer = await post(to, picture.src, from.value.trim(), leaving.signal);
+  const sent = await post(to, picture.src, from.value.trim(), leaving.signal);
+  clearTimeout(slow);
   clearTimeout(late);
   leaving = null;
   go.disabled = false;
   go.textContent = buttons.send;
 
-  if (answer === 'sent') {
+  if (sent) {
     sendIt.hidden = true; // until something changes again
     sending.close();
     tellForNow(messages.sent);
   } else if (!sending.open) tellForNow(messages.stopped);
-  else if (answer === 'full') what.textContent = messages.full;
   else what.textContent = messages.failed;
 });
 

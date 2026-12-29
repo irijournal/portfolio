@@ -213,10 +213,10 @@ content:
         description: "Change the stickers on the board itself: open its page with #me at the end, arrange them, and press Save for everyone. Then replace this file with the one you get."
         options: { extensions: [json] }
       - name: mailbox
-        label: Mailbox link
+        label: Mailbox code
         type: string
-        description: "The Google link from the README, so that Send reaches your Gmail. Never an email address, because this file is public."
-        pattern: { regex: '^https://script\.google\.com/.+$', message: "This link starts with https://script.google.com/" }
+        description: "Send reaches your Gmail through this code from FormSubmit. Empty it to stop the emails. Never write your email address here, because this file is public."
+        pattern: { regex: '^[A-Za-z0-9_-]+$', message: "Only the code, without a link or an email address" }
       - name: buttons
         label: Buttons
         type: object
@@ -255,9 +255,9 @@ content:
           - { name: email, label: "Before sending, with a mailbox", type: string, required: true }
           - { name: name, label: Above the box for a name, type: string, required: true }
           - { name: sending, label: While sending, type: string, required: true }
+          - { name: wait, label: When sending is slow, type: string, required: true }
           - { name: sent, label: After sending, type: string, required: true }
           - { name: stopped, label: When sending is stopped, type: string, required: true }
-          - { name: full, label: When the mailbox is full for the day, type: string, required: true }
           - { name: failed, label: When sending fails, type: string, required: true }
       - { name: description, component: google }
 

@@ -7,9 +7,9 @@ import { stickers, type Thing } from '../../lib/stickers';
 
 const { title, intro, description, buttons, messages } = board;
 
-// Where Send delivers: the web app address you get from tools/board-mail.gs (see README.md). While there is none,
-// Send opens the visitor's own share menu instead (Mail, WhatsApp, Save).
-const mailbox = board.mailbox.startsWith('https://script.google.com/') ? board.mailbox : '';
+// Where Send delivers. FormSubmit gives a code that stands for the owner's email address, so the address itself
+// is nowhere on the site. Without a code, Send opens the visitor's own share menu instead (Mail, WhatsApp, Save).
+const mailbox = /^[\w-]+$/.test(board.mailbox) ? `https://formsubmit.co/ajax/${board.mailbox}` : '';
 
 // The pictures inside the stickers' file become files of their own (see [id].webp.ts), so the page itself stays light.
 const all = await stickers();
@@ -21,7 +21,7 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
 
 <Base title={title} description={description}>
   <!-- Photos are cut on this device. This rule stops the page from sending anything anywhere, except to the mailbox behind the Send button. -->
-  {import.meta.env.PROD && <meta slot="head" http-equiv="Content-Security-Policy" content={`connect-src 'self' blob: data:${mailbox && ' https://script.google.com https://script.googleusercontent.com'}; img-src 'self' blob: data:`} />}
+  {import.meta.env.PROD && <meta slot="head" http-equiv="Content-Security-Policy" content={`connect-src 'self' blob: data:${mailbox && ' https://formsubmit.co'}; img-src 'self' blob: data:`} />}
 
   <h1>{title}</h1>
   {intro && <p class="intro">{intro}</p>}

@@ -30,9 +30,9 @@
     "email": "Deeksha will get this picture by email.",
     "name": "Your name, if you like",
     "sending": "Sending…",
+    "wait": "This can take a minute. Keep this page open.",
     "sent": "Sent to Deeksha. Thank you!",
     "stopped": "Stopped, but it may already have gone.",
-    "full": "Deeksha’s mailbox is full for today. Try again tomorrow.",
     "failed": "That didn’t go through. Check your internet and try again."
   },
   "description": "Stickers cut out of photos, and a few words, stuck on a board."
