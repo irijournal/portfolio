@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { month, time } from '../lib/site';
+
+const essays = (await getCollection('essays')).sort((a, b) => time(b.data.date) - time(a.data.date));
+---
+
+<Base title="Essays" description="Essays by Deeksha Tyagi on history, society and forgotten places.">
+  <h1>Essays</h1>
+  <ul class="titles">
+    {essays.map(({ data }) => (
+      <li>
+        {data.link ? <a class="title" href={data.link}>{data.title}</a> : <span class="title">{data.title}</span>}
+        <span class="soft">{data.where}, {month(data.date)}</span>
+      </li>
+    ))}
+  </ul>
+</Base>

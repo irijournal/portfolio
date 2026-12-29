@@ -1,0 +1,145 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const shelves = (await getCollection('library')).sort((a, b) => a.id.localeCompare(b.id));
+
+// Each book looks like itself: the colour comes from its place, so neighbours never match,
+// and the size comes from its title, so it stays the same wherever it stands.
+const TINTS = ['harbor', 'herb', 'ice', 'deep', 'pale'];
+const LETTER = 8.1; // px, on average, at the spine's type size
+const TALLEST = 226;
+const LEAN = 10; // degrees
+function look(title: string, place: number) {
+  let hash = 7;
+  for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)!) % 9973;
+  const letters = [...title].filter((ch) => !/\p{M}/u.test(ch)).length;
+  const need = letters * LETTER + 46;
+  const lines = need > TALLEST ? 2 : 1;
+  const tall = Math.min(TALLEST, Math.round(Math.max(lines === 2 ? need / 2 + 40 : need, 150 + ((hash * 13) % 77))));
+  const wide = lines === 2 ? 62 : 40 + (hash % 3) * 4;
+  return { tall, wide, tint: TINTS[place % TINTS.length], bands: hash % 3 };
+}
+---
+
+<Base title="Library" description="Books that Deeksha Tyagi has written, edited, translated and read closely.">
+  <h1>Library</h1>
+  <p class="intro">Tap a book to take it off the shelf.</p>
+
+  {shelves.map(({ data: { shelf, books } }, s) => {
+    const looks = books.map((book, i) => look(book.spine ?? book.title, i + s * 2));
+    const roomy = looks.reduce((sum, { wide }) => sum + wide + 3, 0) < 285;
+    return (
+    <section class="shelf">
+      <h2>{shelf}</h2>
+      <ul class="books">
+        {books.map((book, i) => {
+          const { tall, wide, tint, bands } = looks[i];
+          const leans = roomy && i > 0 && i === books.length - 1; // the last one leans, if there is room
+          const gap = leans ? Math.round(tall * Math.sin((LEAN * Math.PI) / 180)) : 0;
+          return (
+            <li>
+              <button
+                type="button"
+                class:list={['spine', tint, `bands-${bands}`]}
+                style={`--tall:${tall};--wide:${wide}` + (leans ? `;--gap:${gap};--lean:-${LEAN}deg` : '')}
+                aria-expanded={i === 0 ? 'true' : 'false'}
+                aria-controls={`book-${s}-${i}`}
+              >
+                <span>{book.spine ?? book.title}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div class="notes">
+        {books.map((book, i) => (
+          <div id={`book-${s}-${i}`} class:list={{ open: i === 0 }}>
+            <h3>{book.title}</h3>
+            {(book.by || book.about) && <p class="soft">{[book.by, book.about].filter(Boolean).join('. ')}</p>}
+            {book.note && <p>{book.note}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
+    );
+  })}
+  <noscript><style is:inline>.notes { display: block; } .notes > div { visibility: visible; margin-top: 20px; }</style></noscript>
+</Base>
+
+<script>
+  // One book per shelf is out at a time.
+  for (const shelf of document.querySelectorAll('.shelf')) {
+    const spines = [...shelf.querySelectorAll<HTMLButtonElement>('.spine')];
+    shelf.addEventListener('click', (event) => {
+      const picked = (event.target as Element).closest('.spine');
+      if (!picked) return;
+      for (const spine of spines) {
+        spine.setAttribute('aria-expanded', String(spine === picked));
+        document.getElementById(spine.getAttribute('aria-controls')!)!.classList.toggle('open', spine === picked);
+      }
+    });
+  }
+</script>
+
+<style>
+  .shelf { --s: 1px; max-width: 32em; margin-top: 44px; }
+  .shelf + .shelf { margin-top: 56px; }
+
+  /* Rows of books, each standing on its own line */
+  .books {
+    --row: calc(250 * var(--s));
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 3px;
+    background: linear-gradient(transparent calc(100% - 2px), var(--ink) calc(100% - 2px)) 0 0 / 100% var(--row);
+  }
+  .books li { display: flex; align-items: flex-end; height: var(--row); padding-bottom: 2px; }
+
+  .spine {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--wide) * var(--s));
+    height: calc(var(--tall) * var(--s));
+    margin-left: calc(var(--gap, 0) * var(--s));
+    padding: 0;
+    border: 0;
+    border-radius: 3px 3px 0 0;
+    background: var(--cover);
+    color: var(--title);
+    cursor: pointer;
+    transform: rotate(var(--lean, 0deg));
+    transform-origin: 0 100%;
+    transition: transform 0.28s cubic-bezier(0.3, 1.3, 0.6, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .spine span { max-height: calc((var(--tall) - 40) * var(--s)); writing-mode: vertical-rl; font-size: calc(18 * var(--s)); line-height: 1.18; text-align: center; text-wrap: balance; }
+  @media (hover: hover) { .spine:hover { transform: translateY(-5px) rotate(var(--lean, 0deg)); } }
+  .spine[aria-expanded='true'] { transform: translate(calc(var(--gap, 0) * -1 * var(--s)), -15px); }
+  .spine:focus-visible { outline-offset: 2px; }
+
+  /* The lines pressed into a cloth cover */
+  .bands-1::before, .bands-1::after, .bands-2::before { content: ''; position: absolute; inset-inline: 0; border-block: 1px solid currentColor; height: 5px; opacity: 0.55; }
+  .bands-1::before, .bands-2::before { top: 12px; }
+  .bands-1::after { bottom: 12px; }
+
+  .harbor { --cover: var(--blue-harbor); --title: #fff; }
+  .herb { --cover: var(--sunny-herb); --title: var(--deep-harbor); }
+  .ice { --cover: var(--ice-blue); --title: var(--deep-harbor); }
+  .deep { --cover: var(--deep-harbor); --title: var(--moon-tint); }
+  .pale { --cover: #d5e7ff; --title: var(--deep-harbor); }
+  :global([data-sky='night']) .deep { --cover: #14366b; }
+
+  /* All the notes share one spot, so the page never jumps. */
+  .notes { display: grid; margin-top: 22px; }
+  .notes > div { grid-area: 1 / 1; visibility: hidden; }
+  .notes > .open { visibility: visible; }
+  h3 { font-size: 1.52rem; line-height: 1.3; text-wrap: pretty; }
+  .notes p { max-width: 32em; text-wrap: pretty; }
+  .notes h3 + p { margin-top: 2px; }
+
+  @media (min-width: 900px) { .shelf { --s: 1.2px; } }
+  @media (prefers-reduced-motion: reduce) { .spine { transition: none; } }
+</style>

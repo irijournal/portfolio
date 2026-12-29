@@ -1,0 +1,26 @@
+---
+import { at, menu } from '../lib/site';
+
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (path: string) => {
+  const full = at(path);
+  if (here === full) return 'page';
+  return path !== '/' && here.startsWith(full) ? 'true' : undefined;
+};
+---
+
+<nav aria-label="Pages">
+  <ul>
+    {menu.map(([name, path]) => (
+      <li><a href={at(path)} aria-current={current(path)}>{name}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  nav { padding: 28px var(--side) 0; }
+  ul { display: flex; flex-wrap: wrap; column-gap: 25px; }
+  a { position: relative; display: block; padding: 4px 0; line-height: 24px; color: var(--soft); text-decoration: none; }
+  a:hover, a[aria-current] { color: var(--ink); }
+  a[aria-current]::after { content: ''; position: absolute; inset: auto 0 2px; height: 1px; background: currentColor; }
+</style>

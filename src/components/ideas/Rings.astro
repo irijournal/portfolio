@@ -1,0 +1,39 @@
+---
+interface Props { centre: string; gloss: string; parts: { name: string }[] }
+const { centre, gloss, parts } = Astro.props;
+
+const INNER = 68;
+const OUTER = 176;
+const step = (OUTER - INNER) / Math.max(1, parts.length - 1);
+const rings = parts.map(({ name }, i) => ({ name, i, r: INNER + step * i })).reverse(); // biggest first, so the small ones sit on top
+const words = centre.split(' ');
+---
+
+<figure>
+  <svg viewBox="-180 -180 360 360" role="img" aria-label={`Circles inside circles. In the middle: ${gloss}`}>
+    {rings.map(({ name, i, r }) => (
+      <g data-pick={i} class:list={['ring', { on: i === 0 }]}>
+        <circle r={r} style={`--depth:${Math.round(100 - (i / parts.length) * 90)}%`} />
+        <text y={i === 0 ? -34 : -(r - step / 2) + 6}>{name}</text>
+      </g>
+    ))}
+    <text class="centre" lang="sa">
+      {words.map((word, i) => <tspan x="0" y={12 + (i - (words.length - 1) / 2) * 30 + 6}>{word}</tspan>)}
+    </text>
+    <circle class="pulse" r={INNER} />
+  </svg>
+  <figcaption class="soft">{gloss}</figcaption>
+</figure>
+
+<style>
+  svg { display: block; width: 100%; }
+  .ring { cursor: pointer; }
+  .ring circle { fill: var(--page); fill: color-mix(in srgb, var(--page) var(--depth), var(--ground)); transition: fill 0.3s; }
+  .ring.on circle { fill: var(--sunny-herb); }
+  text { fill: var(--ink); font-size: 19px; text-anchor: middle; pointer-events: none; transition: fill 0.3s; }
+  .ring.on text { fill: var(--deep-harbor); }
+  .centre { font-size: 25px; }
+  .ring[data-pick='0'].on ~ .centre { fill: var(--deep-harbor); }
+  .pulse { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0; pointer-events: none; }
+  figcaption { margin-top: 12px; text-align: center; }
+</style>

@@ -1,0 +1,130 @@
+---
+import Crane from './Crane.astro';
+import { flowers, grass, pageEdge } from '../lib/land.js';
+
+// Strips of meadow, back to front. Each one repeats across the screen.
+const STRIP = 600;
+const COPIES = [0, 1, 2, 3, 4, 5, 6];
+const strips = {
+  g1: grass({ seed: 7, width: STRIP, count: 60, tall: [20, 58], thick: [3, 5] }),
+  g2: grass({ seed: 21, width: STRIP, count: 52, tall: [14, 48], thick: [3, 5.5] }),
+  g3: grass({ seed: 33, width: STRIP, count: 56, tall: [12, 40], thick: [4, 6.5] }),
+  g4: grass({ seed: 91, width: STRIP, count: 50, tall: [8, 28], thick: [4, 7], lean: 10 }),
+};
+const FIELD = 840;
+const back = flowers({ seed: 5, width: FIELD, count: 13, tall: [34, 62], size: 0.85 });
+const front = flowers({ seed: 47, width: FIELD, count: 15, tall: [24, 48], size: 1.05 });
+const fireflies = [
+  [6, 118, 7], [17, 92, 9], [24, 150, 8], [38, 104, 11], [47, 136, 7.5],
+  [58, 88, 10], [63, 164, 8.5], [84, 128, 9.5], [90, 98, 7], [95, 156, 10.5],
+];
+---
+
+<footer class="scene">
+  <button class="sun" type="button" aria-label="Switch between day and night"></button>
+
+  <svg class="book" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+    <path class="page" d={`${pageEdge()}V100H0Z`} />
+    <path class="sheet" d={pageEdge(5.5, 2.2)} />
+    <path class="sheet" d={pageEdge(10.5, 2.8)} />
+  </svg>
+
+  <svg class="meadow" viewBox="0 0 4200 100" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+    <defs>
+      <g id="m-open"><g class="petals">{[0, 72, 144, 216, 288].map((r) => <path d="M0 0C-4.600-1.800-6.700-5.400-5.500-8.300C-4.300-11.300 4.300-11.300 5.500-8.300C6.700-5.400 4.600-1.800 0 0Z" transform={`rotate(${r})`} />)}</g><circle class="heart" r="3.300" /><circle class="stamen" r="1.100" /></g>
+      <g id="m-cup"><path class="petals back" d="M-1 1C-7-1-9.500-6-8.200-9.800C-5.500-10-3.500-8-2-5ZM1 1C7-1 9.500-6 8.200-9.800C5.500-10 3.500-8 2-5Z" /><path class="petals" d="M0 2C-5.500 0-6.600-6-4.200-10.400C-2-12.600 2-12.600 4.200-10.400C6.600-6 5.500 0 0 2Z" /><path class="sepal" d="M-3.400 .2C-1.800 3 1.800 3 3.400 .2L0 4Z" /></g>
+      <g id="m-bud"><path class="petals" d="M0 1C-3-1-3-6 0-8.500C3-6 3-1 0 1Z" /><path class="sepal" d="M-2.400-1.500C-1.500 2.200 1.500 2.200 2.400-1.500L0 2.500Z" /></g>
+      <path id="m-g1" d={strips.g1} /><path id="m-g2" d={strips.g2} /><path id="m-g3" d={strips.g3} /><path id="m-g4" d={strips.g4} />
+      <g id="m-flowers-back">{back.map((f) => <g><path class="stem" d={f.stem} /><use href={`#m-${f.kind}`} class={f.tint} transform={f.place} /></g>)}</g>
+      <g id="m-flowers-front">{front.map((f) => <g><path class="stem" d={f.stem} /><use href={`#m-${f.kind}`} class={f.tint} transform={f.place} /></g>)}</g>
+    </defs>
+    <g class="g1">{COPIES.map((i) => <use href="#m-g1" x={i * STRIP} />)}</g>
+    <g class="g2">{COPIES.map((i) => <use href="#m-g2" x={i * STRIP - 140} />)}</g>
+    {[0, 1, 2, 3, 4].map((i) => <use href="#m-flowers-back" x={i * FIELD} />)}
+  </svg>
+
+  <Crane />
+
+  <svg class="meadow" viewBox="0 0 4200 100" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+    <g class="g3">{COPIES.map((i) => <use href="#m-g3" x={i * STRIP - 60} />)}</g>
+    {[0, 1, 2, 3, 4].map((i) => <use href="#m-flowers-front" x={i * FIELD - 20} />)}
+    <g class="g4">{COPIES.map((i) => <use href="#m-g4" x={i * STRIP - 210} />)}</g>
+  </svg>
+
+  <div class="fireflies" aria-hidden="true">
+    {fireflies.map(([x, y, s], i) => <i style={`left:${x}%;bottom:calc(${y}px*var(--k));animation-duration:${s}s;animation-delay:-${i * 1.7}s`} />)}
+  </div>
+</footer>
+
+<script>
+  import '../scripts/scene.js';
+</script>
+
+<style>
+  .scene {
+    --k: 1;
+    position: relative;
+    margin-top: 40px;
+    height: calc(200px * var(--k));
+    flex: none;
+    overflow-x: clip; /* the crane can leave at the sides, and fly out at the top */
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  @media (min-width: 640px) { .scene { --k: 1.2; } }
+  @media (min-width: 1000px) { .scene { --k: 1.4; } }
+  @media (min-width: 1500px) { .scene { --k: 1.65; } }
+
+  .sun {
+    position: absolute;
+    right: 13%;
+    bottom: calc(72px * var(--k));
+    width: calc(84px * var(--k));
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sun);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sun:focus-visible { outline-offset: 6px; }
+
+  .book, .meadow { position: absolute; left: 0; bottom: 0; display: block; width: 100%; pointer-events: none; }
+  .book { height: calc(92px * var(--k)); }
+  .page { fill: var(--page); }
+  .sheet { fill: none; stroke: var(--sheet); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .meadow { height: calc(100px * var(--k)); }
+
+  .g1 { fill: var(--grass-1); }
+  .g2 { fill: var(--grass-2); }
+  .g3 { fill: var(--grass-3); }
+  .g4 { fill: var(--grass-4); }
+  .stem { fill: none; stroke: var(--stem); stroke-width: 1.4; }
+  .sepal, .stamen { fill: var(--stem); }
+  .heart { fill: var(--moon-tint); }
+  .petals { fill: currentColor; }
+  .petals.back { fill-opacity: 0.72; }
+  .light { color: var(--petal-1); }
+  .mid { color: var(--petal-2); }
+  .dark { color: var(--petal-3); }
+
+  .fireflies { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: none; height: calc(200px * var(--k)); }
+  :global([data-sky='night']) .fireflies { display: block; }
+  .fireflies i {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--sunny-herb);
+    animation: drift 9s ease-in-out infinite;
+  }
+  @keyframes drift {
+    0%, 100% { opacity: 0; transform: translate(0, 0); }
+    20% { opacity: 1; }
+    50% { opacity: 0.25; transform: translate(14px, -20px); }
+    75% { opacity: 1; }
+    90% { opacity: 0; transform: translate(-8px, -30px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fireflies i { animation: none; opacity: 0.8; } }
+</style>

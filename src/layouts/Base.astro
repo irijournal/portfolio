@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+import Menu from '../components/Menu.astro';
+import Scene from '../components/Scene.astro';
+import mainFont from '@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2?url';
+import { at, description as about, name } from '../lib/site';
+
+interface Props { title?: string; description?: string }
+const { title, description = about } = Astro.props;
+const fullTitle = title ? `${title} – ${name}` : name;
+const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+---
+
+<!doctype html>
+<html lang="en" data-sky="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f3f6ff" />
+    <link rel="canonical" href={absolute(Astro.url.pathname)} />
+    <link rel="icon" href={at('/favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={mainFont} as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={absolute(at('/share.png'))} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Pick day or night before anything is painted.
+      (function () {
+        var sky;
+        try { sky = localStorage.getItem('sky'); } catch (e) {}
+        if (!sky) sky = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+        document.documentElement.dataset.sky = sky;
+        if (sky === 'night') document.querySelector('meta[name=theme-color]').content = '#1d4a8f';
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <Menu />
+    <main><slot /></main>
+    <Scene />
+  </body>
+</html>

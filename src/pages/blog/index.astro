@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { at, month } from '../../lib/site';
+
+const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<Base title="Blog" description="Short notes by Deeksha Tyagi.">
+  <h1>Blog</h1>
+  <ul class="titles">
+    {posts.map((post) => (
+      <li>
+        <a class="title" href={at(`/blog/${post.id}/`)}>{post.data.title}</a>
+        <span class="soft">{month(post.data.date)}{post.data.draft && ', draft'}</span>
+      </li>
+    ))}
+  </ul>
+  {posts.length === 0 && <p class="intro">The first post is on its way.</p>}
+</Base>

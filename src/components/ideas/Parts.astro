@@ -1,0 +1,37 @@
+---
+interface Props { parts: { name: string; term?: string; note: string }[] }
+const { parts } = Astro.props;
+---
+
+<ol class="parts">
+  {parts.map((part, i) => (
+    <li class:list={{ on: i === 0 }} data-pick={i}>
+      <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{part.name}</button>
+      <p>{part.term && <i class="soft">{part.term}</i>}{part.note}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  button { padding: 4px 0; border: 0; background: none; color: var(--soft); line-height: 1.4; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .on button { color: var(--ink); box-shadow: 0 -5px 0 -2px var(--sunny-herb) inset; }
+  p { text-wrap: pretty; }
+  i { display: block; }
+
+  /* On a phone the names sit in a row, like the menu, and one note shows at a time. */
+  @media (max-width: 799px) {
+    .parts { display: flex; flex-wrap: wrap; column-gap: 22px; }
+    li { display: contents; }
+    p { order: 1; flex: 0 0 100%; display: none; min-height: 4.5em; margin-top: 10px; }
+    .on p { display: block; }
+  }
+
+  /* With more room, everything is on the page at once. */
+  @media (min-width: 800px) {
+    li { cursor: pointer; }
+    li + li { margin-top: 16px; }
+    button { font-size: 1.52rem; }
+    i { display: inline; margin-right: 0.5em; }
+    i::after { content: '.'; }
+  }
+</style>

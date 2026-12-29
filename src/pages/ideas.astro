@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Matrix from '../components/ideas/Matrix.astro';
+import Painting from '../components/ideas/Painting.astro';
+import Parts from '../components/ideas/Parts.astro';
+import Rings from '../components/ideas/Rings.astro';
+import Spiral from '../components/ideas/Spiral.astro';
+
+const ideas = (await getCollection('ideas')).sort((a, b) => a.id.localeCompare(b.id));
+---
+
+<Base title="Ideas" description="Poems, paintings and theories, drawn as frameworks by Deeksha Tyagi.">
+  <h1>Ideas</h1>
+  <p class="intro">Poems, paintings and theories, drawn as frameworks.</p>
+
+  {ideas.map(({ data }) => (
+    <section class="idea">
+      <h2>{data.title}</h2>
+      {data.kind === 'matrix' ? (
+        <Matrix title={data.title} columns={data.columns} rows={data.rows} />
+      ) : (
+        <div class="pair">
+          {data.kind === 'rings' && <Rings centre={data.centre} gloss={data.gloss} parts={data.parts} />}
+          {data.kind === 'spiral' && <Spiral parts={data.parts} />}
+          {data.kind === 'painting' && <Painting image={data.image} alt={data.alt} parts={data.parts} />}
+          <Parts parts={data.parts} />
+        </div>
+      )}
+      {data.source && <p class="source soft">{data.source}</p>}
+    </section>
+  ))}
+  <noscript><style is:inline>.parts p { display: block !important; }</style></noscript>
+</Base>
+
+<script>
+  import '../scripts/ideas.js';
+</script>
+
+<style>
+  .idea { margin-top: 52px; }
+  h2 { margin-bottom: 22px; }
+  .pair { display: grid; gap: 14px; }
+  .source { max-width: 34em; margin-top: 18px; font-size: 1.12rem; line-height: 1.45; text-wrap: pretty; }
+  @media (min-width: 800px) {
+    .idea { margin-top: 84px; }
+    .pair { grid-template-columns: minmax(0, 420px) minmax(0, 27em); gap: 64px; align-items: center; }
+    .source { margin-top: 28px; }
+  }
+</style>

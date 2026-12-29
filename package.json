@@ -1,0 +1,25 @@
+{
+  "name": "portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/eb-garamond": "^6.0.1",
+    "@fontsource/tiro-devanagari-sanskrit": "^6.0.1",
+    "@mediapipe/tasks-vision": "0.10.21",
+    "astro": "^7.5.4",
+    "js-yaml": "^5.6.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "typescript": "^6.0.3"
+  }
+}
