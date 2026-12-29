@@ -1,6 +1,6 @@
 // The board: stickers and words that can be dragged, turned, resized and removed.
 import { canvas, shrink } from './cut.js';
-import { post, takePicture } from './send.js';
+import { asFile, post, share, takePicture } from './send.js';
 import { forget, load, save } from './store.js';
 import { cutOut } from './table.js';
 
@@ -110,7 +110,7 @@ let saving = false;
 let again = false;
 async function keep() {
   mine = true;
-  if (sendIt) sendIt.hidden = false;
+  sendIt.hidden = false;
   again = true;
   if (saving) return;
   saving = true;
@@ -153,7 +153,7 @@ function startOver() {
   const before = things;
   things = structuredClone(site.things);
   mine = false;
-  if (sendIt) sendIt.hidden = true;
+  sendIt.hidden = true;
   forget().catch(() => {});
   pick(null);
   lay();
@@ -397,47 +397,53 @@ board.addEventListener('keydown', (event) => {
   event.preventDefault();
 });
 
-/* ---------- Sending: a picture of the whole board goes to the owner by email ---------- */
+/* ---------- Sending: one picture of the whole board ---------- */
 
-const sendIt = document.querySelector('.send-it'); // missing until a mailbox is set up in src/lib/site.ts
-if (sendIt) {
-  const table = document.querySelector('.send');
-  const picture = table.querySelector('img');
-  const what = table.querySelector('p');
-  const from = table.querySelector('input');
-  const [go, stop] = table.querySelectorAll('button');
-  const hello = what.textContent;
-  let leaving = null; // set while a picture is on its way
+// It goes to the owner by email, if a mailbox is set up in src/lib/site.ts. If not, the phone's own
+// share menu opens (Mail, WhatsApp, Save), or the picture is saved.
+const sendIt = document.querySelector('.send-it');
+const sending = document.querySelector('.send');
+const picture = sending.querySelector('img');
+const what = sending.querySelector('p');
+const from = sending.querySelector('input');
+const [go, stop] = sending.querySelectorAll('button');
+const hello = what.textContent;
+const { to } = sending.dataset;
+let leaving = null; // set while a picture is on its way
+if (!to && !navigator.canShare?.({ files: [asFile('data:image/jpeg;base64,')] })) go.textContent = 'Save picture';
 
-  sendIt.addEventListener('click', async () => {
-    pick(null);
-    what.textContent = hello;
-    picture.src = await takePicture(things, elements, sheet);
-    table.showModal();
-  });
-  stop.addEventListener('click', () => table.close());
-  table.addEventListener('close', () => leaving?.abort());
-  table.querySelector('form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    leaving = new AbortController();
-    const late = setTimeout(() => leaving.abort(), 90_000);
-    go.disabled = true;
-    go.textContent = 'Sending…';
-    const answer = await post(table.dataset.to, picture.src, from.value.trim(), leaving.signal);
-    clearTimeout(late);
-    leaving = null;
-    go.disabled = false;
-    go.textContent = 'Send';
+sendIt.addEventListener('click', async () => {
+  pick(null);
+  what.textContent = hello;
+  picture.src = await takePicture(things, elements, sheet);
+  sending.showModal();
+});
+stop.addEventListener('click', () => sending.close());
+sending.addEventListener('close', () => leaving?.abort());
+sending.querySelector('form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!to) {
+    if (await share(asFile(picture.src))) sending.close();
+    return;
+  }
+  leaving = new AbortController();
+  const late = setTimeout(() => leaving.abort(), 90_000);
+  go.disabled = true;
+  go.textContent = 'Sending…';
+  const answer = await post(to, picture.src, from.value.trim(), leaving.signal);
+  clearTimeout(late);
+  leaving = null;
+  go.disabled = false;
+  go.textContent = 'Send';
 
-    if (answer === 'sent') {
-      sendIt.hidden = true; // until something changes again
-      table.close();
-      tellForNow('Sent to Deeksha. Thank you!');
-    } else if (!table.open) tellForNow('Stopped, but it may already have gone.');
-    else if (answer === 'full') what.textContent = 'Deeksha’s mailbox is full for today. Try again tomorrow.';
-    else what.textContent = 'That didn’t go through. Check your internet and try again.';
-  });
-}
+  if (answer === 'sent') {
+    sendIt.hidden = true; // until something changes again
+    sending.close();
+    tellForNow('Sent to Deeksha. Thank you!');
+  } else if (!sending.open) tellForNow('Stopped, but it may already have gone.');
+  else if (answer === 'full') what.textContent = 'Deeksha’s mailbox is full for today. Try again tomorrow.';
+  else what.textContent = 'That didn’t go through. Check your internet and try again.';
+});
 
 /* ---------- Publishing: only for the owner, who opens /board/#me once ---------- */
 
@@ -487,7 +493,7 @@ document.querySelector('.publish').addEventListener('click', async () => {
 const saved = await load().catch(() => null);
 if (saved) {
   mine = true;
-  if (sendIt) sendIt.hidden = false;
+  sendIt.hidden = false;
   if (saved.version === site.version) things = saved.things;
   else {
     // The published board has changed since. Take the new one, and put this device's own additions back on top.

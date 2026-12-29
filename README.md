@@ -50,7 +50,7 @@ What a visitor sticks on the board stays on their own phone. Yours can be for ev
 
 ## Get the board by email
 
-When this is set up, anyone can press **Send to Deeksha** on the board, and a picture of what they made arrives in your Gmail. You set it up once, on a laptop.
+Until this is set up, **Send** on the board opens the visitor's own share menu, and they choose who gets the picture. After it is set up, the button says **Send to Deeksha**, and the picture arrives in your Gmail. You set it up once, on a laptop.
 
 1. Sign in to the Gmail that should get the pictures. Open [script.google.com](https://script.google.com) and choose **New project**.
 2. Delete what is there. Paste everything from [`tools/board-mail.gs`](tools/board-mail.gs), and save.

@@ -40,10 +40,10 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
     <input id="photo" class="unseen" type="file" accept="image/*" />
     <label class="pill" for="photo">Add a photo</label>
     <button class="add-words" type="button">Add words</button>
-    {mailbox && <button class="send-it" type="button" hidden>Send to Deeksha</button>}
+    <button class="send-it" type="button" hidden>{mailbox ? 'Send to Deeksha' : 'Send'}</button>
     <button class="publish" type="button" hidden>Save for everyone</button>
   </div>
-  <p class="note soft" role="status">{mailbox ? 'Only you see what you add, until you send it.' : 'What you add stays on this device.'}</p>
+  <p class="note soft" role="status">Only you see what you add, until you send it.</p>
 
   <dialog class="table" aria-labelledby="hint">
     <form method="dialog">
@@ -67,20 +67,18 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
     </form>
   </dialog>
 
-  {mailbox && (
-    <dialog class="send" aria-labelledby="send-what" data-to={mailbox}>
-      <form>
-        <img alt="Your board" />
-        <p id="send-what" role="status" tabindex="-1" autofocus>Deeksha will get this picture by email.</p>
-        <label for="from">Your name, if you like</label>
-        <input id="from" maxlength="60" autocomplete="name" />
-        <div class="adding">
-          <button class="pill">Send</button>
-          <button type="button">Cancel</button>
-        </div>
-      </form>
-    </dialog>
-  )}
+  <dialog class="send" aria-labelledby="send-what" data-to={mailbox}>
+    <form>
+      <img alt="Your board" />
+      <p id="send-what" role="status" tabindex="-1" autofocus>{mailbox ? 'Deeksha will get this picture by email.' : 'Your board, as one picture.'}</p>
+      {mailbox && <label for="from">Your name, if you like</label>}
+      {mailbox && <input id="from" maxlength="60" autocomplete="name" />}
+      <div class="adding">
+        <button class="pill">Send</button>
+        <button type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="application/json" id="site-board" is:inline set:html={JSON.stringify({ version, things }).replace(/</g, '\\u003c')} />
 </Base>

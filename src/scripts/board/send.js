@@ -1,4 +1,4 @@
-// Makes one picture of the whole board and posts it to the mailbox. Nothing leaves this device before Send is pressed.
+// Makes one picture of the whole board, and sends it on. Nothing leaves this device before Send is pressed.
 import { canvas } from './cut.js';
 
 const WIDE = 1200;
@@ -79,6 +79,28 @@ function linesOf(el) {
   }
   copy.remove();
   return lines;
+}
+
+export function asFile(picture) {
+  const bytes = Uint8Array.from(atob(picture.split(',')[1]), (letter) => letter.charCodeAt(0));
+  return new File([bytes], 'board.jpg', { type: 'image/jpeg' });
+}
+
+// Opens the phone's share menu, or saves the picture where there is none. Answers false if it was closed again.
+export async function share(file) {
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return true;
+    } catch (error) {
+      if (error.name === 'AbortError') return false;
+      console.warn(error);
+    }
+  }
+  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  return true;
 }
 
 // Answers "sent", "full" when there were too many today, or "failed".

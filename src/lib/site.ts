@@ -2,7 +2,8 @@ export const name = 'Deeksha Tyagi';
 export const description = 'Deeksha Tyagi studies history, writes essays and poems, and turns theories into pictures.';
 
 // Where the board's Send button delivers: the web app address you get from tools/board-mail.gs (see README.md).
-// Never put an email address here, because this file is public. While it is empty, the button stays hidden.
+// Never put an email address here, because this file is public. While it is empty, Send opens the visitor's own
+// share menu instead (Mail, WhatsApp, Save).
 export const mailbox = '';
 
 // The menu, in order.
