@@ -1,7 +1,12 @@
 ---
-type Cell = string | { text: string; dot: string };
-interface Props { title: string; columns: string[]; rows: Cell[][] }
-const { title, columns, rows } = Astro.props;
+// The table is typed as lines, with | between the cells. A colour at the end of a cell, like #c33b2c, becomes a dot.
+interface Props { title: string; table: string }
+const { title, table } = Astro.props;
+const [columns = [], ...rows] = table.split('\n').filter((line) => line.trim()).map((line) => line.split('|').map((cell) => cell.trim()));
+const read = (cell: string) => {
+  const [, text, dot] = cell.match(/^(.*?)\s*(#[\da-f]{6})$/i) ?? [null, cell, null];
+  return { text, dot };
+};
 ---
 
 <table>
@@ -10,11 +15,11 @@ const { title, columns, rows } = Astro.props;
   <tbody>
     {rows.map((row) => (
       <tr>
-        {row.map((cell, i) => {
+        {row.map(read).map(({ text, dot }, i) => {
           const Tag = i === 0 ? 'th' : 'td';
           return (
             <Tag scope={i === 0 ? 'row' : undefined}>
-              {typeof cell === 'string' ? cell : <><i style={`background:${cell.dot}`} />{cell.text}</>}
+              {dot && <i style={`background:${dot}`} />}{text}
             </Tag>
           );
         })}

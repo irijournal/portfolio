@@ -1,0 +1,364 @@
+# The forms you see in Pages CMS. Sign in at https://app.pagescms.org with GitHub and open this repository.
+# Saving a form commits it here, and the website rebuilds itself in a minute or two.
+
+settings:
+  site:
+    url: https://irijournal.github.io/portfolio
+
+media:
+  - name: uploads
+    label: Photos
+    icon: Image01
+    input: src/uploads
+    output: /uploads
+    extensions: [jpg, jpeg, png, webp, gif, avif, json]
+    rename: safe
+
+components:
+  title: { label: Page title, type: string, required: true }
+  intro: { label: Line under the title, type: text, description: Leave it empty for no line. }
+  google: { label: For Google and shared links, type: text, description: "One sentence about this page. It is not shown on the page itself." }
+  link: { label: Link, type: string, description: "Paste the whole address. For a page of this website, write only its last part, like /essays/." }
+  photo: { label: Photo, type: image, options: { extensions: [jpg, jpeg, png, webp, gif, avif] } }
+  body:
+    label: Text
+    type: rich-text
+    description: "Type / to add a photo, a heading or a quote. A quote keeps its line breaks, so use one for a poem."
+    options: { extensions: [jpg, jpeg, png, webp, gif, avif] }
+  parts:
+    label: Parts
+    type: object
+    list: { min: 1, collapsible: { collapsed: true, summary: "{index}. {name}" } }
+    fields:
+      - { name: name, label: Name, type: string, required: true }
+      - { name: term, label: Its name in Sanskrit or another language, type: string }
+      - { name: note, label: What it means, type: text, required: true }
+
+content:
+  - name: home
+    label: Home
+    icon: Home01
+    type: file
+    path: src/data/home.json
+    operations: false
+    site: { path: / }
+    fields:
+      - { name: title, label: Big line, type: string, required: true }
+      - { name: lead, label: About you, type: rich-text, options: { media: false }, description: "The links under it, like LinkedIn, are under Contact." }
+      - { name: description, component: google }
+
+  - name: essays
+    label: Essays
+    icon: Quill
+    type: file
+    path: src/data/essays.json
+    operations: false
+    site: { path: /essays/ }
+    fields:
+      - { name: title, component: title }
+      - { name: intro, component: intro }
+      - name: essays
+        label: Essays
+        type: object
+        description: "After Add item, tap the empty row to fill it in. The website puts the newest first by itself."
+        list: { collapsible: { collapsed: true, summary: "{title}" } }
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: where, label: Where it came out, type: string }
+          - { name: date, label: Date, type: date, required: true }
+          - { name: yearOnly, label: Show only the year, type: boolean }
+          - { name: link, component: link }
+      - { name: description, component: google }
+
+  - name: posts
+    label: Blog posts
+    icon: PencilEdit02
+    type: collection
+    path: src/content/blog
+    filename: "{primary}.md"
+    create: { label: Write a post }
+    site: { path: "/blog/{basename}/" }
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      search: [title, body]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: draft, label: Draft, type: boolean, description: "While this is on, the post is saved but not on the website." }
+      - { name: body, component: body }
+      - { name: description, component: google }
+
+  - name: blog
+    label: Blog page
+    icon: News01
+    type: file
+    path: src/data/blog.json
+    operations: false
+    site: { path: /blog/ }
+    fields:
+      - { name: title, component: title }
+      - { name: intro, component: intro }
+      - { name: empty, label: What it says while there are no posts, type: string }
+      - { name: description, component: google }
+
+  - name: library
+    label: Library
+    icon: Books01
+    type: file
+    path: src/data/library.json
+    operations: false
+    site: { path: /library/ }
+    fields:
+      - { name: title, component: title }
+      - { name: intro, component: intro }
+      - name: shelves
+        label: Shelves
+        type: object
+        description: Tap a shelf to see its books. Drag to change the order.
+        list: { collapsible: { collapsed: true, summary: "{name}" } }
+        fields:
+          - { name: name, label: Name of the shelf, type: string, required: true }
+          - name: books
+            label: Books
+            type: object
+            description: "After Add item, tap the empty row to fill it in."
+            list: { collapsible: { collapsed: true, summary: "{title}" } }
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: spine, label: Short title for the spine, type: string, description: Only if the title is long. }
+              - { name: by, label: Who wrote or edited it, type: string }
+              - { name: about, label: Publisher and year, type: string }
+              - { name: note, label: Your note, type: text }
+      - { name: description, component: google }
+
+  - name: ideas
+    label: Ideas
+    icon: Idea01
+    type: file
+    path: src/data/ideas.json
+    operations: false
+    site: { path: /ideas/ }
+    fields:
+      - { name: title, component: title }
+      - { name: intro, component: intro }
+      - name: ideas
+        label: Ideas
+        type: block
+        blockKey: kind
+        list: { collapsible: { collapsed: true, summary: "{title}" } }
+        blocks:
+          - name: rings
+            label: Rings
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: centre, label: Words in the middle, type: string, required: true }
+              - { name: gloss, label: What they mean, type: string }
+              - { name: parts, component: parts, label: "Rings, from the inside out" }
+              - { name: source, label: Where the idea is from, type: text }
+          - name: spiral
+            label: Spiral
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: parts, component: parts, label: "Steps, from the outside in" }
+              - { name: source, label: Where the idea is from, type: text }
+          - name: painting
+            label: Painting
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: image, component: photo, label: Painting, required: true }
+              - { name: alt, label: What is in it, type: text, description: For people who cannot see the painting. }
+              - name: parts
+                label: Parts
+                type: object
+                list: { min: 1, collapsible: { collapsed: true, summary: "{index}. {name}" } }
+                fields:
+                  - { name: name, label: Name, type: string, required: true }
+                  - { name: term, label: Its name in Sanskrit or another language, type: string }
+                  - { name: note, label: What to see there, type: text, required: true }
+                  - name: circle
+                    label: Circle of light
+                    type: string
+                    description: "Three numbers from 0 to 100: how far from the left, how far from the top, how big. The middle of the painting is 50, 50, 20."
+                    pattern: { regex: '^\s*\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*$', message: "Write three numbers with commas, like 50, 50, 20" }
+                  - name: second
+                    label: Second circle
+                    type: string
+                    description: Only if this part is in two places.
+                    pattern: { regex: '^\s*\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*$', message: "Write three numbers with commas, like 50, 50, 20" }
+              - { name: source, label: Where the idea is from, type: text }
+          - name: table
+            label: Table
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: table, label: Table, type: text, required: true, description: "One line for each row, with | between the columns. The first line is the heading. A colour like #c33b2c after a word becomes a dot." }
+              - { name: source, label: Where the idea is from, type: text }
+      - { name: description, component: google }
+
+  - name: board
+    label: Board
+    icon: Sticker
+    type: file
+    path: src/data/board.json
+    operations: false
+    site: { path: /board/ }
+    fields:
+      - { name: title, component: title }
+      - { name: intro, component: intro }
+      - name: stickers
+        label: Stickers
+        type: file
+        description: "Change the stickers on the board itself: open its page with #me at the end, arrange them, and press Save for everyone. Then replace this file with the one you get."
+        options: { extensions: [json] }
+      - name: mailbox
+        label: Mailbox link
+        type: string
+        description: "The Google link from the README, so that Send reaches your Gmail. Never an email address, because this file is public."
+        pattern: { regex: '^https://script\.google\.com/.+$', message: "This link starts with https://script.google.com/" }
+      - name: buttons
+        label: Buttons
+        type: object
+        required: true
+        collapsible: { collapsed: true }
+        fields:
+          - { name: photo, label: Add a photo, type: string, required: true }
+          - { name: words, label: Add words, type: string, required: true }
+          - { name: stick, label: Stick it, type: string, required: true }
+          - { name: cancel, label: Cancel, type: string, required: true }
+          - { name: send, label: Send, type: string, required: true }
+          - { name: sendTo, label: "Send, with a mailbox", type: string, required: true }
+          - { name: save, label: "Send, on a laptop that cannot share", type: string, required: true }
+          - { name: startOver, label: Start over, type: string, required: true }
+          - { name: undo, label: Undo, type: string, required: true }
+      - name: messages
+        label: Messages
+        type: object
+        required: true
+        collapsible: { collapsed: true }
+        fields:
+          - { name: calm, label: Under the board, type: string, required: true }
+          - { name: write, label: Above the box for words, type: string, required: true }
+          - { name: how, label: How to cut a sticker, type: string, required: true }
+          - { name: scissors, label: While the scissors load, type: string, required: true, description: "{percent} becomes a number, like 40%." }
+          - { name: cutting, label: While it cuts, type: string, required: true }
+          - { name: again, label: After a cut, type: string, required: true }
+          - { name: nothing, label: When there is nothing to cut, type: string, required: true }
+          - { name: byHand, label: When the scissors do not load, type: string, required: true }
+          - { name: already, label: When the photo is cut out already, type: string, required: true }
+          - { name: notPicture, label: When the file is not a picture, type: string, required: true }
+          - { name: removed, label: After removing a sticker, type: string, required: true }
+          - { name: back, label: After starting over, type: string, required: true }
+          - { name: forgets, label: When the browser cannot remember the board, type: string, required: true }
+          - { name: share, label: Before sending, type: string, required: true }
+          - { name: email, label: "Before sending, with a mailbox", type: string, required: true }
+          - { name: name, label: Above the box for a name, type: string, required: true }
+          - { name: sending, label: While sending, type: string, required: true }
+          - { name: sent, label: After sending, type: string, required: true }
+          - { name: stopped, label: When sending is stopped, type: string, required: true }
+          - { name: full, label: When the mailbox is full for the day, type: string, required: true }
+          - { name: failed, label: When sending fails, type: string, required: true }
+      - { name: description, component: google }
+
+  - name: work
+    label: Work
+    icon: Briefcase01
+    type: file
+    path: src/data/work.json
+    operations: false
+    site: { path: /work/ }
+    fields:
+      - { name: title, component: title }
+      - { name: intro, component: intro }
+      - name: sections
+        label: Sections
+        type: object
+        description: "Tap one to see what is in it. Drag to change the order."
+        list: { collapsible: { collapsed: true, summary: "{name}" } }
+        fields:
+          - { name: name, label: Name of the section, type: string, required: true }
+          - name: items
+            label: In this section
+            type: object
+            description: "After Add item, tap the empty row to fill it in."
+            list: { collapsible: { collapsed: true, summary: "{what}" } }
+            fields:
+              - { name: what, label: "Role, talk, paper or film", type: string, required: true }
+              - { name: detail, label: Where and when, type: string }
+              - { name: link, component: link }
+      - { name: description, component: google }
+
+  - name: contact
+    label: Contact
+    icon: Mail01
+    type: file
+    path: src/data/contact.json
+    operations: false
+    site: { path: /contact/ }
+    fields:
+      - { name: title, component: title, description: "For the browser tab." }
+      - { name: heading, label: Big line, type: string, required: true }
+      - { name: intro, component: intro }
+      - name: links
+        label: Links
+        type: object
+        description: "Also on the home page. After Add item, tap the empty row to fill it in."
+        list: { collapsible: { collapsed: true, summary: "{name}" } }
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: link, component: link, required: true }
+      - { name: description, component: google }
+
+  - name: pages
+    label: New pages
+    icon: FileAdd
+    type: collection
+    path: src/content/pages
+    filename: "{primary}.md"
+    create: { label: Make a page }
+    site: { path: "/{basename}/" }
+    view: { fields: [title, menu], primary: title, search: [title, body] }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: menu, label: Show it in the menu, type: boolean, default: true }
+      - { name: body, component: body }
+      - { name: description, component: google }
+
+  - name: site
+    label: Site settings
+    icon: Settings01
+    type: file
+    path: src/data/site.json
+    operations: false
+    fields:
+      - { name: name, label: Your name, type: string, required: true, description: For browser tabs and shared links. }
+      - name: menu
+        label: Menu
+        type: object
+        description: "After Add item, tap the empty row to fill it in. Drag to change the order."
+        list: { collapsible: { collapsed: true, summary: "{label}" } }
+        fields:
+          - { name: label, label: Name, type: string, required: true }
+          - { name: link, component: link, required: true }
+      - name: colours
+        label: Colours
+        type: object
+        required: true
+        collapsible: { collapsed: true }
+        fields:
+          - { name: background, label: Background, type: color, required: true }
+          - { name: dark, label: "Words, and the sky at night", type: color, required: true, description: "Keep it dark, so the words are easy to read." }
+          - { name: green, label: "Grass and buttons", type: color, required: true }
+          - { name: blue, label: "Sun, soft words and the crane’s wings", type: color, required: true }
+          - { name: light, label: "Crane, flowers and the board", type: color, required: true }
+      - { name: share, component: photo, label: Picture for shared links, description: "Shown when someone sends your website on WhatsApp or LinkedIn. Best at 1200 by 630." }
+      - { name: icon, component: photo, label: Browser tab icon, description: "Optional, and best as a square. Without one, it is the sun over the meadow." }
+      - name: lost
+        label: When a page is not found
+        type: object
+        required: true
+        collapsible: { collapsed: true }
+        fields:
+          - { name: title, label: Big line, type: string, required: true }
+          - { name: link, label: Link back home, type: string, required: true }

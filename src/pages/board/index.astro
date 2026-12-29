@@ -1,23 +1,30 @@
 ---
 import { createHash } from 'node:crypto';
 import Base from '../../layouts/Base.astro';
-import board from '../../data/board.json';
-import { at, mailbox } from '../../lib/site';
+import { board } from '../../lib/content';
+import { at } from '../../lib/site';
+import { stickers, type Thing } from '../../lib/stickers';
 
-type Thing = { id: string; x: number; y: number; size: number; turn: number; src?: string; mask?: string; alt?: string; ratio?: number; words?: string; paper?: string };
+const { title, intro, description, buttons, messages } = board;
 
-// The pictures inside board.json become files (see [id].webp.ts), so the page itself stays light.
-const things = (board.things as Thing[]).map(({ mask, src, ...thing }) => ({ ...thing, site: true, ...(src && { src: at(`/board/${thing.id}.webp`) }) }));
-const version = createHash('sha1').update(JSON.stringify(board)).digest('hex').slice(0, 8);
+// Where Send delivers: the web app address you get from tools/board-mail.gs (see README.md). While there is none,
+// Send opens the visitor's own share menu instead (Mail, WhatsApp, Save).
+const mailbox = board.mailbox.startsWith('https://script.google.com/') ? board.mailbox : '';
+
+// The pictures inside the stickers' file become files of their own (see [id].webp.ts), so the page itself stays light.
+const all = await stickers();
+const things = all.map(({ mask, src, ...thing }) => ({ ...thing, site: true, ...(src && { src: at(`/board/${thing.id}.webp`) }) }));
+const version = createHash('sha1').update(JSON.stringify(all)).digest('hex').slice(0, 8);
+const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.turn}deg;` + (t.words ? `font-size:${t.size / 10}cqw` : `width:${t.size / 10}%`);
 ---
 
-<Base title="Board" description="Stickers cut out of photos, and a few words, stuck on a board.">
+<Base title={title} description={description}>
   <!-- Photos are cut on this device. This rule stops the page from sending anything anywhere, except to the mailbox behind the Send button. -->
   {import.meta.env.PROD && <meta slot="head" http-equiv="Content-Security-Policy" content={`connect-src 'self' blob: data:${mailbox && ' https://script.google.com https://script.googleusercontent.com'}; img-src 'self' blob: data:`} />}
 
-  <h1>Board</h1>
-  {mailbox && <p class="intro">Stick a photo or a few words here, and send it to me.</p>}
+  <h1>{title}</h1>
+  {intro && <p class="intro">{intro}</p>}
 
   <div class="board">
     <div class="sheet">
@@ -38,31 +45,31 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
 
   <div class="adding">
     <input id="photo" class="unseen" type="file" accept="image/*" />
-    <label class="pill" for="photo">Add a photo</label>
-    <button class="add-words" type="button">Add words</button>
-    <button class="send-it" type="button" hidden>{mailbox ? 'Send to Deeksha' : 'Send'}</button>
+    <label class="pill" for="photo">{buttons.photo}</label>
+    <button class="add-words" type="button">{buttons.words}</button>
+    <button class="send-it" type="button" hidden>{mailbox ? buttons.sendTo : buttons.send}</button>
     <button class="publish" type="button" hidden>Save for everyone</button>
   </div>
-  <p class="note soft" role="status">Only you see what you add, until you send it.</p>
+  <p class="note soft" role="status">{messages.calm}</p>
 
   <dialog class="table" aria-labelledby="hint">
     <form method="dialog">
-      <p id="hint" class="hint" role="status" tabindex="-1" autofocus>Tap the thing, or draw around it.</p>
+      <p id="hint" class="hint" role="status" tabindex="-1" autofocus>{messages.how}</p>
       <div class="photo"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path /></svg></div>
       <div class="adding">
-        <button class="pill" value="stick" disabled>Stick it</button>
-        <button value="cancel">Cancel</button>
+        <button class="pill" value="stick" disabled>{buttons.stick}</button>
+        <button value="cancel">{buttons.cancel}</button>
       </div>
     </form>
   </dialog>
 
   <dialog class="say">
     <form method="dialog">
-      <label for="words">Write something</label>
+      <label for="words">{messages.write}</label>
       <textarea id="words" rows="3" maxlength="160" autofocus></textarea>
       <div class="adding">
-        <button class="pill" value="stick">Stick it</button>
-        <button value="cancel">Cancel</button>
+        <button class="pill" value="stick">{buttons.stick}</button>
+        <button value="cancel">{buttons.cancel}</button>
       </div>
     </form>
   </dialog>
@@ -70,17 +77,18 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
   <dialog class="send" aria-labelledby="send-what" data-to={mailbox}>
     <form>
       <img alt="Your board" />
-      <p id="send-what" role="status" tabindex="-1" autofocus>{mailbox ? 'Deeksha will get this picture by email.' : 'Your board, as one picture.'}</p>
-      {mailbox && <label for="from">Your name, if you like</label>}
+      <p id="send-what" role="status" tabindex="-1" autofocus>{mailbox ? messages.email : messages.share}</p>
+      {mailbox && <label for="from">{messages.name}</label>}
       {mailbox && <input id="from" maxlength="60" autocomplete="name" />}
       <div class="adding">
-        <button class="pill">Send</button>
-        <button type="button">Cancel</button>
+        <button class="pill">{buttons.send}</button>
+        <button type="button">{buttons.cancel}</button>
       </div>
     </form>
   </dialog>
 
-  <script type="application/json" id="site-board" is:inline set:html={JSON.stringify({ version, things }).replace(/</g, '\\u003c')} />
+  <script type="application/json" id="site-board" is:inline set:html={json({ version, things })} />
+  <script type="application/json" id="board-text" is:inline set:html={json({ buttons, messages })} />
 </Base>
 
 <script>
@@ -145,7 +153,6 @@ const place = (t: Thing) => `left:${t.x / 10}%;top:${t.y / 12.5}%;rotate:${t.tur
   .note { margin-top: 10px; }
 
   dialog { padding: 22px; border: 0; background: var(--ground); color: var(--ink); }
-  dialog::backdrop { background: rgb(29 74 143 / 0.55); }
   html:has(dialog[open]) { overflow: hidden; }
 
   .table { width: 100%; max-width: none; height: 100%; max-height: none; }

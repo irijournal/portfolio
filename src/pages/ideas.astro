@@ -1,33 +1,33 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Matrix from '../components/ideas/Matrix.astro';
 import Painting from '../components/ideas/Painting.astro';
 import Parts from '../components/ideas/Parts.astro';
 import Rings from '../components/ideas/Rings.astro';
 import Spiral from '../components/ideas/Spiral.astro';
+import { ideas } from '../lib/content';
 
-const ideas = (await getCollection('ideas')).sort((a, b) => a.id.localeCompare(b.id));
+const { title, intro, description } = ideas;
 ---
 
-<Base title="Ideas" description="Poems, paintings and theories, drawn as frameworks by Deeksha Tyagi.">
-  <h1>Ideas</h1>
-  <p class="intro">Poems, paintings and theories, drawn as frameworks.</p>
+<Base title={title} description={description}>
+  <h1>{title}</h1>
+  {intro && <p class="intro">{intro}</p>}
 
-  {ideas.map(({ data }) => (
+  {ideas.ideas.map((idea) => (
     <section class="idea">
-      <h2>{data.title}</h2>
-      {data.kind === 'matrix' ? (
-        <Matrix title={data.title} columns={data.columns} rows={data.rows} />
+      <h2>{idea.title}</h2>
+      {idea.kind === 'table' ? (
+        <Matrix title={idea.title} table={idea.table} />
       ) : (
         <div class="pair">
-          {data.kind === 'rings' && <Rings centre={data.centre} gloss={data.gloss} parts={data.parts} />}
-          {data.kind === 'spiral' && <Spiral parts={data.parts} />}
-          {data.kind === 'painting' && <Painting image={data.image} alt={data.alt} parts={data.parts} />}
-          <Parts parts={data.parts} />
+          {idea.kind === 'rings' && <Rings centre={idea.centre} gloss={idea.gloss} parts={idea.parts} />}
+          {idea.kind === 'spiral' && <Spiral parts={idea.parts} />}
+          {idea.kind === 'painting' && <Painting image={idea.image} alt={idea.alt} parts={idea.parts} />}
+          <Parts parts={idea.parts} />
         </div>
       )}
-      {data.source && <p class="source soft">{data.source}</p>}
+      {idea.source && <p class="source soft">{idea.source}</p>}
     </section>
   ))}
   <noscript><style is:inline>.parts p { display: block !important; }</style></noscript>

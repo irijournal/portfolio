@@ -1,0 +1,49 @@
+{
+  "name": "Deeksha Tyagi",
+  "menu": [
+    {
+      "label": "Deeksha",
+      "link": "/"
+    },
+    {
+      "label": "Essays",
+      "link": "/essays/"
+    },
+    {
+      "label": "Blog",
+      "link": "/blog/"
+    },
+    {
+      "label": "Library",
+      "link": "/library/"
+    },
+    {
+      "label": "Ideas",
+      "link": "/ideas/"
+    },
+    {
+      "label": "Board",
+      "link": "/board/"
+    },
+    {
+      "label": "Work",
+      "link": "/work/"
+    },
+    {
+      "label": "Contact",
+      "link": "/contact/"
+    }
+  ],
+  "colours": {
+    "background": "#f3f6ff",
+    "dark": "#1d4a8f",
+    "green": "#cef26d",
+    "blue": "#3770bf",
+    "light": "#8dc2ff"
+  },
+  "share": "/uploads/share.png",
+  "lost": {
+    "title": "This page flew away.",
+    "link": "Go back home"
+  }
+}

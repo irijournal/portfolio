@@ -1,18 +1,24 @@
 ---
-import { at, menu } from '../lib/site';
+import { getCollection } from 'astro:content';
+import { site } from '../lib/content';
+import { at } from '../lib/site';
+
+// The menu from Site settings, then any new page that asks to be in it.
+const pages = await getCollection('pages', ({ data }) => data.menu);
+const menu = [...site.menu, ...pages.map(({ id, data }) => ({ label: data.title, link: `/${id}/` }))];
 
 const here = Astro.url.pathname.replace(/\/?$/, '/');
-const current = (path: string) => {
-  const full = at(path);
+const current = (link: string) => {
+  const full = at(link).replace(/\/?$/, '/');
   if (here === full) return 'page';
-  return path !== '/' && here.startsWith(full) ? 'true' : undefined;
+  return link !== '/' && here.startsWith(full) ? 'true' : undefined;
 };
 ---
 
 <nav aria-label="Pages">
   <ul>
-    {menu.map(([name, path]) => (
-      <li><a href={at(path)} aria-current={current(path)}>{name}</a></li>
+    {menu.map(({ label, link }) => (
+      <li><a href={at(link)} aria-current={current(link)}>{label}</a></li>
     ))}
   </ul>
 </nav>

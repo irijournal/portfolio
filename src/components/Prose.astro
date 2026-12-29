@@ -1,0 +1,28 @@
+---
+import { prose } from '../lib/prose';
+
+interface Props { text?: string }
+const { text = '' } = Astro.props;
+---
+
+<div class="prose" set:html={await prose(text)} />
+
+<style>
+  .prose { margin-top: 32px; line-height: 1.55; }
+  .prose :global(* + *) { margin-top: 1.05em; }
+  .prose :global(h2), .prose :global(h3) { margin-top: 1.8em; }
+  .prose :global(h3) { font-size: 1.45rem; line-height: 1.25; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; }
+  .prose :global(ul) { list-style: disc; }
+  .prose :global(ol) { list-style: decimal; }
+  .prose :global(li + li) { margin-top: 0.3em; }
+  .prose :global(li::marker) { color: var(--soft); }
+  .prose :global(img) { display: block; height: auto; border-radius: 3px; }
+  .prose :global(hr) { width: 4em; margin: 2.4em 0; border: 0; border-top: 1px solid var(--soft); }
+  .prose :global(br) { margin: 0; }
+  .prose :global(p > *), .prose :global(li > *) { margin-top: 0; }
+
+  /* Quotes keep their line breaks, so verses stay verses. */
+  .prose :global(blockquote) { margin-block: 1.6em; padding-left: 1.3em; border-left: 3px solid var(--sunny-herb); }
+  .prose :global(blockquote p) { white-space: pre-line; }
+</style>

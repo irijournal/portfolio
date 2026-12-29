@@ -1,0 +1,110 @@
+{
+  "title": "Ideas",
+  "intro": "Poems, paintings and theories, drawn as frameworks.",
+  "ideas": [
+    {
+      "title": "Three rings of a poem",
+      "centre": "गङ्गायां घोषः",
+      "gloss": "“A village on the Ganga.”",
+      "parts": [
+        {
+          "name": "Said",
+          "term": "abhidhā",
+          "note": "A village on the water. Taken word for word, it makes no sense."
+        },
+        {
+          "name": "Meant",
+          "term": "lakṣaṇā",
+          "note": "A village on the bank of the river."
+        },
+        {
+          "name": "Felt",
+          "term": "vyañjanā",
+          "note": "Cool, clean, holy. No word says so, yet you feel it."
+        }
+      ],
+      "source": "Ānandavardhana’s theory of dhvani, 9th century. The village on the Ganga is the classic teaching line.",
+      "kind": "rings"
+    },
+    {
+      "title": "Five ages of a society",
+      "parts": [
+        {
+          "name": "Symbolic",
+          "note": "Everything in life stands for something sacred."
+        },
+        {
+          "name": "Typal",
+          "note": "The sacred turns into ideals, like duty and honour."
+        },
+        {
+          "name": "Conventional",
+          "note": "The form matters more than the ideal, the clothes more than the person."
+        },
+        {
+          "name": "Individualist",
+          "note": "Reason revolts, and asks every custom to explain itself."
+        },
+        {
+          "name": "Subjective",
+          "note": "People look behind the surface, and try to live from within."
+        }
+      ],
+      "source": "Sri Aurobindo, The Human Cycle, chapter 1. He took the names from the historian Karl Lamprecht.",
+      "kind": "spiral"
+    },
+    {
+      "title": "Six limbs of a painting",
+      "image": "/uploads/black-stork.jpg",
+      "alt": "A tall stork with a white neck, black cap, black back and red legs, standing over a flat plain with a small winding river.",
+      "parts": [
+        {
+          "name": "Form",
+          "term": "rūpabheda",
+          "note": "White neck, black cap, black back. You can tell each thing from the next.",
+          "circle": "65.5, 16.5, 20"
+        },
+        {
+          "name": "Measure",
+          "term": "pramāṇa",
+          "note": "The bird is taller than the land. A whole river passes its ankles.",
+          "circle": "72, 90, 29"
+        },
+        {
+          "name": "Feeling",
+          "term": "bhāva",
+          "note": "One round red eye, wide open. It has noticed you.",
+          "circle": "70.3, 8.5, 7"
+        },
+        {
+          "name": "Grace",
+          "term": "lāvaṇya-yojana",
+          "note": "The neck bends, and far below, the river bends the same way.",
+          "circle": "71, 18.5, 17",
+          "second": "87, 91.5, 13"
+        },
+        {
+          "name": "Likeness",
+          "term": "sādṛśya",
+          "note": "Every scale on the legs is there. It can only be a woolly-necked stork.",
+          "circle": "53, 74.5, 19"
+        },
+        {
+          "name": "Brush and colour",
+          "term": "varṇikābhaṅga",
+          "note": "Wine-red feathers over black, laid in one stroke at a time.",
+          "circle": "52, 38.7, 23"
+        }
+      ],
+      "source": "The ṣaḍaṅga, from Yaśodhara’s commentary on the Kāmasūtra, 13th century. Black Stork in a Landscape, probably Lucknow, about 1780, is in the Metropolitan Museum of Art.",
+      "kind": "painting"
+    },
+    {
+      "title": "Eight flavours of feeling",
+      "table": "Rasa | Grows from | Colour | Deity\nŚṛṅgāra | love | dusky #27414a | Viṣṇu\nHāsya | laughter | white #ffffff | Pramatha\nKaruṇa | sorrow | dove #a9adb3 | Yama\nRaudra | anger | red #c33b2c | Rudra\nVīra | courage | wheat #dcb877 | Indra\nBhayānaka | fear | black #15181c | Kāla\nBībhatsa | disgust | blue #2f6fb4 | Mahākāla\nAdbhuta | wonder | yellow #f2c51d | Brahmā",
+      "source": "Bharata, Nāṭyaśāstra, chapter 6. A ninth, śānta or peace, was added later.",
+      "kind": "table"
+    }
+  ],
+  "description": "Poems, paintings and theories, drawn as frameworks by Deeksha Tyagi."
+}

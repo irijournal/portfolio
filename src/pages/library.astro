@@ -1,8 +1,8 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { library } from '../lib/content';
 
-const shelves = (await getCollection('library')).sort((a, b) => a.id.localeCompare(b.id));
+const { title: heading, intro, description, shelves } = library;
 
 // Each book looks like itself: the colour comes from its place, so neighbours never match,
 // and the size comes from its title, so it stays the same wherever it stands.
@@ -22,16 +22,16 @@ function look(title: string, place: number) {
 }
 ---
 
-<Base title="Library" description="Books that Deeksha Tyagi has written, edited, translated and read closely.">
-  <h1>Library</h1>
-  <p class="intro">Tap a book to take it off the shelf.</p>
+<Base title={heading} description={description}>
+  <h1>{heading}</h1>
+  {intro && <p class="intro">{intro}</p>}
 
-  {shelves.map(({ data: { shelf, books } }, s) => {
-    const looks = books.map((book, i) => look(book.spine ?? book.title, i + s * 2));
+  {shelves.map(({ name, books }, s) => {
+    const looks = books.map((book, i) => look(book.spine || book.title, i + s * 2));
     const roomy = looks.reduce((sum, { wide }) => sum + wide + 3, 0) < 285;
     return (
     <section class="shelf">
-      <h2>{shelf}</h2>
+      <h2>{name}</h2>
       <ul class="books">
         {books.map((book, i) => {
           const { tall, wide, tint, bands } = looks[i];
@@ -46,7 +46,7 @@ function look(title: string, place: number) {
                 aria-expanded={i === 0 ? 'true' : 'false'}
                 aria-controls={`book-${s}-${i}`}
               >
-                <span>{book.spine ?? book.title}</span>
+                <span>{book.spine || book.title}</span>
               </button>
             </li>
           );
@@ -129,8 +129,8 @@ function look(title: string, place: number) {
   .herb { --cover: var(--sunny-herb); --title: var(--deep-harbor); }
   .ice { --cover: var(--ice-blue); --title: var(--deep-harbor); }
   .deep { --cover: var(--deep-harbor); --title: var(--moon-tint); }
-  .pale { --cover: #d5e7ff; --title: var(--deep-harbor); }
-  :global([data-sky='night']) .deep { --cover: #14366b; }
+  .pale { --cover: var(--pale-cover); --title: var(--deep-harbor); }
+  :global([data-sky='night']) .deep { --cover: var(--deep-cover); }
 
   /* All the notes share one spot, so the page never jumps. */
   .notes { display: grid; margin-top: 22px; }

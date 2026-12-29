@@ -1,24 +1,22 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { contact, home } from '../lib/content';
+import { prose } from '../lib/prose';
 import { at } from '../lib/site';
-
-const links = await getCollection('links');
 ---
 
 <Base>
-  <h1>I’m Deeksha Tyagi.</h1>
-  <p class="lead">
-    I study history, write <a href={at('/essays/')}>essays</a> and poems, and like turning <a href={at('/ideas/')}>theories into pictures</a>.
-  </p>
+  <h1>{home.title}</h1>
+  <div class="lead" set:html={await prose(home.lead)} />
   <ul class="links">
-    {links.map(({ data }) => <li><a href={data.link}>{data.name}</a></li>)}
+    {contact.links.map(({ name, link }) => <li><a href={at(link)}>{name}</a></li>)}
   </ul>
 </Base>
 
 <style>
   h1 { font-size: clamp(3.5rem, 15.5vw, 5.4rem); line-height: 1; max-width: 6em; }
   .lead { margin-top: 28px; max-width: 25em; font-size: 1.65rem; line-height: 1.36; text-wrap: pretty; }
+  .lead :global(p + p) { margin-top: 0.7em; }
   @media (min-width: 900px) {
     h1 { max-width: none; margin-top: 64px; }
     .lead { margin-top: 32px; font-size: 2rem; line-height: 1.36; }

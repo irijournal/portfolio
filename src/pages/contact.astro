@@ -1,14 +1,14 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-
-const links = await getCollection('links');
+import { contact } from '../lib/content';
+import { at } from '../lib/site';
 ---
 
-<Base title="Contact" description="How to reach Deeksha Tyagi.">
-  <h1>Talk to me about books, poems and old buildings.</h1>
+<Base title={contact.title} description={contact.description}>
+  <h1>{contact.heading || contact.title}</h1>
+  {contact.intro && <p class="intro">{contact.intro}</p>}
   <ul class="links">
-    {links.map(({ data }) => <li><a href={data.link}>{data.name}</a></li>)}
+    {contact.links.map(({ name, link }) => <li><a href={at(link)}>{name}</a></li>)}
   </ul>
 </Base>
 

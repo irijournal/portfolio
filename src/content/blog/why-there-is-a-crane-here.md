@@ -1,8 +1,8 @@
 ---
 title: Why there is a crane here
 date: 2026-12-29
+draft: false
 ---
-
 The first poem in Sanskrit, the story goes, was an accident.
 
 Valmiki was by the river Tamasa when he saw a pair of krauncha birds, lost in each other. A hunter shot one of them. Its mate cried out, and before Valmiki could think, he had cursed the hunter. The curse came out in metre:

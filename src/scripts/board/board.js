@@ -3,6 +3,7 @@ import { canvas, shrink } from './cut.js';
 import { asFile, post, share, takePicture } from './send.js';
 import { forget, load, save } from './store.js';
 import { cutOut } from './table.js';
+import { buttons, messages } from './text.js';
 
 // The board's own units. It is always 4 by 5, so it looks the same on every screen.
 const W = 1000;
@@ -18,6 +19,11 @@ const site = JSON.parse(document.querySelector('#site-board').textContent); // w
 let things = structuredClone(site.things); // from the bottom of the pile to the top
 let picked = null;
 let mine = false; // true once something has changed on this device
+let owner = false; // the owner opens /board/#me once, and can then save the board for everyone
+try {
+  if (location.hash === '#me') localStorage.setItem('me', 'yes');
+  owner = Boolean(localStorage.getItem('me'));
+} catch { /* storage is off */ }
 
 /* ---------- Drawing ---------- */
 
@@ -119,7 +125,7 @@ async function keep() {
     try {
       await save({ version: site.version, things });
     } catch {
-      tell('This browser won’t keep your stickers after you close the page.');
+      tell(messages.forgets);
     }
   }
   saving = false;
@@ -127,7 +133,6 @@ async function keep() {
 
 /* ---------- The line under the board ---------- */
 
-const calm = note.textContent; // what it says when there is no news
 let quiet; // set while a short message is showing
 function tell(text, label, act) {
   clearTimeout(quiet);
@@ -141,8 +146,9 @@ function tell(text, label, act) {
   note.append(' ', button);
 }
 function rest() {
-  if (picked?.alt) tell(picked.alt); // some stickers can say what they are
-  else tell(calm, mine && 'Start over', startOver);
+  if (picked?.src && owner) tell(picked.alt ?? '', picked.alt ? 'Change what it says' : 'Say what this is', () => write(picked));
+  else if (picked?.alt) tell(picked.alt); // some stickers can say what they are
+  else tell(messages.calm, mine && buttons.startOver, startOver);
 }
 function tellForNow(...what) {
   tell(...what);
@@ -157,7 +163,7 @@ function startOver() {
   forget().catch(() => {});
   pick(null);
   lay();
-  tellForNow('Back to how it was.', 'Undo', () => {
+  tellForNow(messages.back, buttons.undo, () => {
     things = before;
     lay();
     keep();
@@ -171,7 +177,7 @@ function remove(thing) {
   things = things.filter((other) => other !== thing);
   lay();
   keep();
-  tellForNow('Removed.', 'Undo', () => {
+  tellForNow(messages.removed, buttons.undo, () => {
     things.splice(spot, 0, thing);
     lay();
     keep();
@@ -204,7 +210,7 @@ async function addPhoto(file) {
     add({ src: sticker.toDataURL('image/webp', 0.9), ratio, size: 420 / Math.max(1, ratio) }); // Safari writes PNG instead
   } catch (error) {
     console.warn(error);
-    tellForNow('That file isn’t a picture this browser can open. Try another one.');
+    tellForNow(messages.notPicture);
   }
 }
 
@@ -229,14 +235,25 @@ board.addEventListener('drop', (event) => {
 
 const say = document.querySelector('.say');
 const text = say.querySelector('textarea');
-document.querySelector('.add-words').addEventListener('click', () => {
-  text.value = '';
+let describing = null; // the sticker the words are about, or nothing when they go on the board themselves
+function write(thing) {
+  describing = thing;
+  text.value = thing?.alt ?? '';
   say.returnValue = '';
   say.showModal();
-});
+}
+document.querySelector('.add-words').addEventListener('click', () => write(null));
 say.addEventListener('close', () => {
   const words = text.value.trim();
-  if (say.returnValue !== 'stick' || !words) return;
+  if (say.returnValue !== 'stick') return;
+  if (describing) {
+    describing.alt = words;
+    make(describing);
+    keep();
+    rest();
+    return;
+  }
+  if (!words) return;
   const last = things.findLast((thing) => thing.words);
   add({ words, paper: last?.paper === 'herb' ? 'white' : 'herb', size: 80 });
 });
@@ -399,7 +416,7 @@ board.addEventListener('keydown', (event) => {
 
 /* ---------- Sending: one picture of the whole board ---------- */
 
-// It goes to the owner by email, if a mailbox is set up in src/lib/site.ts. If not, the phone's own
+// It goes to the owner by email, if there is a mailbox (see README.md). If not, the phone's own
 // share menu opens (Mail, WhatsApp, Save), or the picture is saved.
 const sendIt = document.querySelector('.send-it');
 const sending = document.querySelector('.send');
@@ -410,7 +427,7 @@ const [go, stop] = sending.querySelectorAll('button');
 const hello = what.textContent;
 const { to } = sending.dataset;
 let leaving = null; // set while a picture is on its way
-if (!to && !navigator.canShare?.({ files: [asFile('data:image/jpeg;base64,')] })) go.textContent = 'Save picture';
+if (!to && !navigator.canShare?.({ files: [asFile('data:image/jpeg;base64,')] })) go.textContent = buttons.save;
 
 sendIt.addEventListener('click', async () => {
   pick(null);
@@ -429,28 +446,25 @@ sending.querySelector('form').addEventListener('submit', async (event) => {
   leaving = new AbortController();
   const late = setTimeout(() => leaving.abort(), 90_000);
   go.disabled = true;
-  go.textContent = 'Sending…';
+  go.textContent = messages.sending;
   const answer = await post(to, picture.src, from.value.trim(), leaving.signal);
   clearTimeout(late);
   leaving = null;
   go.disabled = false;
-  go.textContent = 'Send';
+  go.textContent = buttons.send;
 
   if (answer === 'sent') {
     sendIt.hidden = true; // until something changes again
     sending.close();
-    tellForNow('Sent to Deeksha. Thank you!');
-  } else if (!sending.open) tellForNow('Stopped, but it may already have gone.');
-  else if (answer === 'full') what.textContent = 'Deeksha’s mailbox is full for today. Try again tomorrow.';
-  else what.textContent = 'That didn’t go through. Check your internet and try again.';
+    tellForNow(messages.sent);
+  } else if (!sending.open) tellForNow(messages.stopped);
+  else if (answer === 'full') what.textContent = messages.full;
+  else what.textContent = messages.failed;
 });
 
-/* ---------- Publishing: only for the owner, who opens /board/#me once ---------- */
+/* ---------- Publishing: only for the owner ---------- */
 
-try {
-  if (location.hash === '#me') localStorage.setItem('me', 'yes');
-  if (localStorage.getItem('me')) document.querySelector('.publish').hidden = false;
-} catch { /* storage is off */ }
+document.querySelector('.publish').hidden = !owner;
 
 async function pack({ site: _, ...thing }) {
   if (thing.words) return thing;
@@ -485,7 +499,7 @@ document.querySelector('.publish').addEventListener('click', async () => {
   const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: 'board.json' });
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-  tell('Saved as board.json. Put it in src/data on GitHub, and this becomes the board everyone sees.');
+  tell('Saved as board.json. In Pages CMS, open Board, and choose this file under Stickers.');
 });
 
 /* ---------- Start ---------- */

@@ -41,61 +41,10 @@
   unicode-range: U+900-97F, U+1CD0-1CFF, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A8E0-A8FF;
 }
 
-/* ---------- Colour: the four palette colours, and one deeper blue so text is easy to read ---------- */
+/* ---------- Colour: every shade is mixed in src/lib/colours.ts, from the five in Site settings ---------- */
 
-:root {
-  --moon-tint: #f3f6ff;
-  --sunny-herb: #cef26d;
-  --blue-harbor: #3770bf;
-  --ice-blue: #8dc2ff;
-  --deep-harbor: #1d4a8f;
-
-  color-scheme: light;
-  --ground: #f3f6ff;
-  --ink: var(--deep-harbor);
-  --soft: var(--blue-harbor);
-  --sun: var(--blue-harbor);
-
-  --page: #d5e7ff;
-  --sheet: #a4cdfd;
-  --grass-1: #dff5a0;
-  --grass-2: #cef26d;
-  --grass-3: #a3cd84;
-  --grass-4: #6fa3a0;
-  --stem: #8fbf6e;
-  --petal-1: #8dc2ff;
-  --petal-2: #6ba9f3;
-  --petal-3: #3770bf;
-  --crane-body: #8dc2ff;
-  --crane-shade: #5f9be6;
-  --crane-wing: #3770bf;
-  --crane-leg: #1d4a8f;
-  --crane-leg-far: #3770bf;
-}
-
-:root[data-sky='night'] {
-  color-scheme: dark;
-  --ground: #1d4a8f;
-  --ink: var(--moon-tint);
-  --soft: #a6cefc;
-  --sun: var(--moon-tint);
-
-  --page: #3770bf;
-  --sheet: #5f9be6;
-  --grass-1: #4c86b8;
-  --grass-2: #5e9fae;
-  --grass-3: #7fbf98;
-  --grass-4: #a9d67f;
-  --stem: #8fc48f;
-  --petal-1: #cfe4ff;
-  --petal-2: #8dc2ff;
-  --petal-3: #8dc2ff;
-  --crane-body: #b7d7ff;
-  --crane-shade: #8dc2ff;
-  --crane-wing: #6aa8f2;
-  --crane-leg: #8dc2ff;
-  --crane-leg-far: #5f9be6;
-}
+:root { color-scheme: light; }
+:root[data-sky='night'] { color-scheme: dark; }
 
 /* ---------- Page ---------- */
 

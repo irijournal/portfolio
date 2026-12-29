@@ -1,18 +1,20 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { month, time } from '../lib/site';
+import { essays } from '../lib/content';
+import { at, month } from '../lib/site';
 
-const essays = (await getCollection('essays')).sort((a, b) => time(b.data.date) - time(a.data.date));
+const { title, intro, description } = essays;
+const newestFirst = essays.essays.toSorted((a, b) => b.date.localeCompare(a.date));
 ---
 
-<Base title="Essays" description="Essays by Deeksha Tyagi on history, society and forgotten places.">
-  <h1>Essays</h1>
+<Base title={title} description={description}>
+  <h1>{title}</h1>
+  {intro && <p class="intro">{intro}</p>}
   <ul class="titles">
-    {essays.map(({ data }) => (
+    {newestFirst.map((essay) => (
       <li>
-        {data.link ? <a class="title" href={data.link}>{data.title}</a> : <span class="title">{data.title}</span>}
-        <span class="soft">{data.where}, {month(data.date)}</span>
+        {essay.link ? <a class="title" href={at(essay.link)}>{essay.title}</a> : <span class="title">{essay.title}</span>}
+        <span class="soft">{[essay.where, essay.date && month(essay.date, essay.yearOnly)].filter(Boolean).join(', ')}</span>
       </li>
     ))}
   </ul>

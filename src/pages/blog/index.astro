@@ -1,14 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { blog } from '../../lib/content';
 import { at, month } from '../../lib/site';
 
 const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
-<Base title="Blog" description="Short notes by Deeksha Tyagi.">
-  <h1>Blog</h1>
+<Base title={blog.title} description={blog.description}>
+  <h1>{blog.title}</h1>
+  {blog.intro && <p class="intro">{blog.intro}</p>}
   <ul class="titles">
     {posts.map((post) => (
       <li>
@@ -17,5 +19,5 @@ const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || 
       </li>
     ))}
   </ul>
-  {posts.length === 0 && <p class="intro">The first post is on its way.</p>}
+  {posts.length === 0 && <p class="intro">{blog.empty}</p>}
 </Base>

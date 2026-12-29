@@ -1,12 +1,10 @@
-// Every sticker in src/data/board.json becomes a small picture file of its own.
+// Every picture on the board becomes a small file of its own.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import sharp from 'sharp';
-import board from '../../data/board.json';
+import { stickers, type Thing } from '../../lib/stickers';
 
-type Thing = { id: string; src?: string; mask?: string };
-
-export const getStaticPaths = (() =>
-  (board.things as Thing[]).filter((thing) => thing.src).map((thing) => ({ params: { id: thing.id }, props: thing }))) satisfies GetStaticPaths;
+export const getStaticPaths = (async () =>
+  (await stickers()).filter((thing) => thing.src).map((thing) => ({ params: { id: thing.id }, props: thing }))) satisfies GetStaticPaths;
 
 const bytes = (data: string) => Buffer.from(data.slice(data.indexOf(',') + 1), 'base64');
 

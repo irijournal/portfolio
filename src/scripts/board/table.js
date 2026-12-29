@@ -1,5 +1,6 @@
 // The cutting table. Shows a photo, lets you tap the thing or draw around it, and hands back a sticker.
 import { makeSticker, maskFromLine, openPhoto, ownMask, shrink } from './cut.js';
+import { messages } from './text.js';
 
 const table = document.querySelector('.table');
 const hint = table.querySelector('.hint');
@@ -7,9 +8,6 @@ const frame = table.querySelector('.photo');
 const pencil = frame.querySelector('svg');
 const line = pencil.querySelector('path');
 const stick = table.querySelector('[value=stick]');
-
-const HOW = 'Tap the thing, or draw around it.';
-const BY_HAND = 'Draw around the thing with your finger.';
 
 let scissors = null; // fetched once, then shared by every photo
 let fetched = 0;
@@ -58,18 +56,18 @@ export async function cutOut(file) {
   async function tap(point) {
     const mine = ++turn;
     const latest = () => here && mine === turn;
-    heard = () => latest() && (hint.textContent = `Fetching the scissors, ${Math.round(fetched * 99)}%. Or draw around the thing.`);
+    heard = () => latest() && (hint.textContent = messages.scissors.replace('{percent}', `${Math.round(fetched * 99)}%`));
     if (fetched < 1) heard();
     try {
       const cut = await fetchScissors();
       if (!latest()) return;
-      hint.textContent = 'Cutting…';
+      hint.textContent = messages.cutting;
       await paint();
       if (!latest()) return;
-      hint.textContent = lift(cut(small, point)) ? `Not quite? ${HOW}` : `Nothing there. ${HOW}`;
+      hint.textContent = `${lift(cut(small, point)) ? messages.again : messages.nothing} ${messages.how}`;
     } catch (error) {
       console.warn('The scissors did not load.', error);
-      if (latest()) hint.textContent = BY_HAND;
+      if (latest()) hint.textContent = messages.byHand;
     }
   }
 
@@ -107,7 +105,7 @@ export async function cutOut(file) {
       // Drop points that sit on top of each other, so the line comes out smooth.
       const gap = 6 / frame.clientWidth;
       const path = points.reduce((kept, p) => (Math.hypot(p.x - kept.at(-1).x, p.y - kept.at(-1).y) > gap ? [...kept, p] : kept), [points[0]]);
-      hint.textContent = lift(maskFromLine(path, small.width, small.height)) ? `Not quite? ${HOW}` : HOW;
+      hint.textContent = lift(maskFromLine(path, small.width, small.height)) ? `${messages.again} ${messages.how}` : messages.how;
     }
     line.removeAttribute('d');
     points = null;
@@ -121,7 +119,7 @@ export async function cutOut(file) {
   stick.disabled = true;
   table.showModal();
   const own = ownMask(photo);
-  if (own && lift(own)) hint.textContent = 'It’s cut out already.';
+  if (own && lift(own)) hint.textContent = messages.already;
   else tap({ x: 0.5, y: 0.5 }); // most photos have the thing in the middle
 
   await new Promise((done) => table.addEventListener('close', done, { once: true }));

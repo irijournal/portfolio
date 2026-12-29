@@ -1,0 +1,24 @@
+---
+// Pages made in Pages CMS, under "New pages".
+import { getCollection } from 'astro:content';
+import Prose from '../components/Prose.astro';
+import Base from '../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { page: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+---
+
+<Base title={page.data.title} description={page.data.description}>
+  <article>
+    <h1>{page.data.title}</h1>
+    <Prose text={page.body} />
+  </article>
+</Base>
+
+<style>
+  article { max-width: 32em; }
+</style>

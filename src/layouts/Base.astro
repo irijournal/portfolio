@@ -1,14 +1,24 @@
 ---
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
 import Menu from '../components/Menu.astro';
 import Scene from '../components/Scene.astro';
 import mainFont from '@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2?url';
-import { at, description as about, name } from '../lib/site';
+import { css, ground } from '../lib/colours';
+import { home, site } from '../lib/content';
+import { picture } from '../lib/pictures';
+import { at } from '../lib/site';
 
 interface Props { title?: string; description?: string }
-const { title, description = about } = Astro.props;
-const fullTitle = title ? `${title} – ${name}` : name;
+const { title, description } = Astro.props;
+const fullTitle = title ? `${title} – ${site.name}` : site.name;
+const about = description || home.description;
 const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+
+const share = await picture(site.share);
+const shareImage = share && (await getImage({ src: share, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 88 }));
+const icon = await picture(site.icon);
+const iconImage = icon && (await getImage({ src: icon, width: 96, height: 96, fit: 'cover', format: 'png' }));
 ---
 
 <!doctype html>
@@ -17,25 +27,24 @@ const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#f3f6ff" />
+    <meta name="description" content={about} />
+    <meta name="theme-color" content={ground.day} />
     <link rel="canonical" href={absolute(Astro.url.pathname)} />
-    <link rel="icon" href={at('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={iconImage ? iconImage.src : at('/favicon.svg')} type={iconImage ? 'image/png' : 'image/svg+xml'} />
     <link rel="preload" href={mainFont} as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={about} />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content={absolute(at('/share.png'))} />
+    {shareImage && <meta property="og:image" content={absolute(shareImage.src)} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline>
+    <style is:inline set:html={css} />
+    <script is:inline define:vars={{ night: ground.night }}>
       // Pick day or night before anything is painted.
-      (function () {
-        var sky;
-        try { sky = localStorage.getItem('sky'); } catch (e) {}
-        if (!sky) sky = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
-        document.documentElement.dataset.sky = sky;
-        if (sky === 'night') document.querySelector('meta[name=theme-color]').content = '#1d4a8f';
-      })();
+      var sky;
+      try { sky = localStorage.getItem('sky'); } catch (e) {}
+      if (!sky) sky = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+      document.documentElement.dataset.sky = sky;
+      if (sky === 'night') document.querySelector('meta[name=theme-color]').content = night;
     </script>
     <slot name="head" />
   </head>

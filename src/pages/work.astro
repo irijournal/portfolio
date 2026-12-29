@@ -1,24 +1,26 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { work } from '../lib/content';
+import { at } from '../lib/site';
 
-const sections = (await getCollection('work')).sort((a, b) => a.id.localeCompare(b.id));
+const { title, intro, description, sections } = work;
 ---
 
-<Base title="Work" description="Research, roles, talks and films by Deeksha Tyagi.">
-  <h1>Work</h1>
+<Base title={title} description={description}>
+  <h1>{title}</h1>
+  {intro && <p class="intro">{intro}</p>}
   <div class="sections">
-    {sections.map(({ data }, i) => (
+    {sections.map(({ name, items }, i) => (
       <details open={i === 0}>
         <summary>
-          <h2>{data.section}</h2>
-          <span class="soft">{data.items.length}</span>
+          <h2>{name}</h2>
+          <span class="soft">{items.length}</span>
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8H14" /><path class="up" d="M8 2V14" /></svg>
         </summary>
         <ul class="titles">
-          {data.items.map((item) => (
+          {items.map((item) => (
             <li>
-              {item.link ? <a class="title" href={item.link}>{item.what}</a> : <span class="title">{item.what}</span>}
+              {item.link ? <a class="title" href={at(item.link)}>{item.what}</a> : <span class="title">{item.what}</span>}
               {item.detail && <span class="soft">{item.detail}</span>}
             </li>
           ))}

@@ -1,30 +1,45 @@
 ---
 import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
+import { picture } from '../../lib/pictures';
 
-interface Props { image: ImageMetadata; alt: string; parts: { at: [number, number, number][] }[] }
-const { image, alt, parts } = Astro.props;
+interface Props { image: string; alt: string; parts: { circle: string; second: string }[] }
+const { alt, parts } = Astro.props;
+const image = await picture(Astro.props.image);
 
-// Two circles, always, so they can slide from one place to the next. If a part has one, both sit on it.
+// A circle is typed as "65, 16, 20": how far from the left, how far from the top and how big, all in percent.
+// There are always two, so they can slide from one place to the next. If a part has one, both sit on it.
+// If it has none, the light falls on the whole picture.
 const W = 1000;
-const H = Math.round((W * image.height) / image.width);
-const spots = parts.map(({ at }) => [at[0], at[1] ?? at[0]].map(([x, y, r]) => [Math.round(x * W), Math.round(y * H), Math.round(r * W)]));
+const H = image ? Math.round((W * image.height) / image.width) : W;
+const circle = (typed: string) => {
+  const [x, y, r] = typed.split(',').map(parseFloat);
+  return [x, y, r].every(Number.isFinite) ? [Math.round((x / 100) * W), Math.round((y / 100) * H), Math.round((r / 100) * W)] : null;
+};
+const spots = parts.map((part) => {
+  const first = circle(part.circle) ?? [W / 2, H / 2, W + H];
+  return [first, circle(part.second) ?? first];
+});
 const place = ([x, y, r]: number[]) => `cx:${x}px;cy:${y}px;r:${r}px`;
+const mask = `light-${Astro.props.image.replace(/\W+/g, '-')}`; // there can be more than one painting on the page
 ---
 
-<figure data-spots={JSON.stringify(spots)}>
-  <div class="frame">
-    <Image src={image} alt={alt} widths={[420, 840]} sizes="(min-width: 800px) 420px, calc(100vw - 44px)" />
-    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      <mask id="spotlight">
-        <rect width={W} height={H} fill="#fff" />
-        {spots[0].map((s, i) => <circle data-spot={i} style={place(s)} fill="#000" />)}
-      </mask>
-      <rect class="dim" width={W} height={H} mask="url(#spotlight)" />
-      {spots[0].map((s, i) => <circle class="ring" data-spot={i} style={place(s)} />)}
-    </svg>
-  </div>
-</figure>
+{image && (
+  <figure data-spots={JSON.stringify(spots)}>
+    <div class="frame">
+      <Image src={image} alt={alt} widths={[420, 840]} sizes="(min-width: 800px) 420px, calc(100vw - 44px)" />
+      {spots.length > 0 && (
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+          <mask id={mask}>
+            <rect width={W} height={H} fill="#fff" />
+            {spots[0].map((s, i) => <circle data-spot={i} style={place(s)} fill="#000" />)}
+          </mask>
+          <rect class="dim" width={W} height={H} mask={`url(#${mask})`} />
+          {spots[0].map((s, i) => <circle class="ring" data-spot={i} style={place(s)} />)}
+        </svg>
+      )}
+    </div>
+  </figure>
+)}
 
 <style>
   .frame { position: relative; overflow: hidden; border-radius: 3px; background: var(--page); cursor: pointer; }

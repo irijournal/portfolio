@@ -1,5 +1,6 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
+import Prose from '../../components/Prose.astro';
 import Base from '../../layouts/Base.astro';
 
 export async function getStaticPaths() {
@@ -8,36 +9,19 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
-const day = post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const { title, date, description } = post.data;
+const day = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<Base title={post.data.title}>
+<Base title={title} description={description}>
   <article>
-    <h1>{post.data.title}</h1>
-    <p class="soft"><time datetime={post.data.date.toISOString().slice(0, 10)}>{day}</time></p>
-    <div class="prose"><Content /></div>
+    <h1>{title}</h1>
+    <p class="soft"><time datetime={date.toISOString().slice(0, 10)}>{day}</time></p>
+    <Prose text={post.body} />
   </article>
 </Base>
 
 <style>
   article { max-width: 32em; }
   h1 + p { margin-top: 14px; }
-  .prose { margin-top: 32px; line-height: 1.55; }
-  .prose :global(* + *) { margin-top: 1.05em; }
-  .prose :global(h2), .prose :global(h3) { margin-top: 1.8em; }
-  .prose :global(h3) { font-size: 1.45rem; line-height: 1.25; }
-  .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; }
-  .prose :global(ul) { list-style: disc; }
-  .prose :global(ol) { list-style: decimal; }
-  .prose :global(li + li) { margin-top: 0.3em; }
-  .prose :global(li::marker) { color: var(--soft); }
-  .prose :global(img) { display: block; height: auto; }
-  .prose :global(hr) { width: 4em; margin: 2.4em 0; border: 0; border-top: 1px solid var(--soft); }
-  .prose :global(br) { margin: 0; }
-  .prose :global(p > *), .prose :global(li > *) { margin-top: 0; }
-
-  /* Quotes keep their line breaks, so verses stay verses. */
-  .prose :global(blockquote) { margin-block: 1.6em; padding-left: 1.3em; border-left: 3px solid var(--sunny-herb); }
-  .prose :global(blockquote p) { white-space: pre-line; }
 </style>
