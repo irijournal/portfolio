@@ -34,8 +34,9 @@ function measure() {
   down = (wide * 9) / 16 + 128;
   reach = down * 1.05;
   middle = { x: clientWidth / 2, y: Math.max((wide * 9) / 32 + 30, clientHeight / 2 - 42) }; // 42 is half of the words
-  const strip = clientHeight - middle.y - down + ((wide * 9) / 32) * SMALL; // how much of the next row shows at the bottom
-  if (strip > 0 && strip < 40) down += strip; // a thin strip looks like a stain
+  // When only a bit of the rows above and below would show, they move out of sight.
+  const bit = clientHeight - middle.y - down + ((wide * 9) / 32) * SMALL;
+  if (bit > 0 && bit < 124) down += bit;
 }
 
 /* ---------- Drawing ---------- */
