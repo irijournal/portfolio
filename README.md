@@ -57,8 +57,8 @@ The site has two addresses, and every save reaches both by itself. Only the repo
 **[Netlify](https://app.netlify.com)** has the one to share. To set it up:
 
 1. Sign in with GitHub. Choose **Add new project**, then **Import an existing project**, then **GitHub**.
-2. Pick `portfolio`. If it is not in the list, press **Configure the Netlify app on GitHub** and give it this repository.
-3. Give it a name and press **Deploy**. Leave everything else as it is, because `netlify.toml` fills it in.
+2. Pick `portfolio`. If it is not in the list, press **Configure Netlify on GitHub** and give it this repository.
+3. Give it a name and press the deploy button at the bottom. Leave everything else as it is, because `netlify.toml` fills it in.
 
 The free plan has room for about 20 updates a month. When they are used up, Netlify switches the whole site off until the next month. So this is how updates are saved up:
 
