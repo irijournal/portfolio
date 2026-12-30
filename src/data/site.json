@@ -18,6 +18,10 @@
       "link": "/library/"
     },
     {
+      "label": "Videos",
+      "link": "/videos/"
+    },
+    {
       "label": "Ideas",
       "link": "/ideas/"
     },
@@ -34,6 +38,7 @@
       "link": "/contact/"
     }
   ],
+  "credit": "Original concept by Sanskriti",
   "colours": {
     "background": "#f3f6ff",
     "dark": "#1d4a8f",

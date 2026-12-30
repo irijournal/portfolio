@@ -20,7 +20,7 @@ const fireflies = [
 ];
 ---
 
-<footer class="scene">
+<div class="scene">
   <button class="sun" type="button" aria-label="Switch between day and night"></button>
 
   <svg class="book" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
@@ -54,7 +54,7 @@ const fireflies = [
   <div class="fireflies" aria-hidden="true">
     {fireflies.map(([x, y, s], i) => <i style={`left:${x}%;bottom:calc(${y}px*var(--k));animation-duration:${s}s;animation-delay:-${i * 1.7}s`} />)}
   </div>
-</footer>
+</div>
 
 <script>
   import '../scripts/scene.js';

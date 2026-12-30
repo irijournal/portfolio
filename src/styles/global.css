@@ -106,6 +106,9 @@ a:hover { text-decoration-thickness: 2px; }
 .links a { text-decoration: none; }
 .links a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 
+/* The last line, on the bottom margin of the open book */
+.credit { padding: 7px var(--side) 13px; background: var(--page); font-size: 1.12rem; line-height: 1.4; }
+
 /* A line under the page title */
 .intro { margin-top: 16px; max-width: 25em; font-size: 1.52rem; line-height: 1.36; text-wrap: pretty; }
 

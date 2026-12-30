@@ -25,7 +25,7 @@ const current = (link: string) => {
 
 <style>
   nav { padding: 28px var(--side) 0; }
-  ul { display: flex; flex-wrap: wrap; column-gap: 25px; }
+  ul { display: flex; flex-wrap: wrap; column-gap: min(25px, 5.5vw); }
   a { position: relative; display: block; padding: 4px 0; line-height: 24px; color: var(--soft); text-decoration: none; }
   a:hover, a[aria-current] { color: var(--ink); }
   a[aria-current]::after { content: ''; position: absolute; inset: auto 0 2px; height: 1px; background: currentColor; }

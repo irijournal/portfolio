@@ -1,8 +1,10 @@
 ---
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { library } from '../lib/content';
+import { picture } from '../lib/pictures';
 
-const { title: heading, intro, description, shelves } = library;
+const { title: heading, intro, description } = library;
 
 // Each book looks like itself: the colour comes from its place, so neighbours never match,
 // and the size comes from its title, so it stays the same wherever it stands.
@@ -20,6 +22,22 @@ function look(title: string, place: number) {
   const wide = lines === 2 ? 62 : 40 + (hash % 3) * 4;
   return { tall, wide, tint: TINTS[place % TINTS.length], bands: hash % 3 };
 }
+
+// A book with a cover stands with its face to you.
+const WIDEST = 214;
+async function face(path: string, title: string) {
+  const photo = await picture(path);
+  if (!photo) return;
+  const ratio = photo.width / photo.height;
+  const tall = Math.round(Math.min(188 + ([...title].length % 4) * 9, WIDEST / ratio));
+  const image = await getImage({ src: photo, width: Math.min(480, photo.width), format: 'webp', quality: 82 });
+  return { tall, wide: Math.round(tall * ratio), cover: image.src };
+}
+
+const shelves = await Promise.all(library.shelves.map(async ({ name, books }, s) => ({
+  name,
+  books: await Promise.all(books.map(async (book, i) => ({ ...book, ...look(book.spine || book.title, i + s * 2), cover: '', ...(await face(book.cover, book.title)) }))),
+})));
 ---
 
 <Base title={heading} description={description}>
@@ -27,26 +45,25 @@ function look(title: string, place: number) {
   {intro && <p class="intro">{intro}</p>}
 
   {shelves.map(({ name, books }, s) => {
-    const looks = books.map((book, i) => look(book.spine || book.title, i + s * 2));
-    const roomy = looks.reduce((sum, { wide }) => sum + wide + 3, 0) < 285;
+    const roomy = books.reduce((sum, { wide }) => sum + wide + 3, 0) < 285;
     return (
     <section class="shelf">
-      <h2>{name}</h2>
+      {name && <h2>{name}</h2>}
       <ul class="books">
         {books.map((book, i) => {
-          const { tall, wide, tint, bands } = looks[i];
-          const leans = roomy && i > 0 && i === books.length - 1; // the last one leans, if there is room
+          const { tall, wide, tint, bands, cover } = book;
+          const leans = roomy && !cover && i > 0 && i === books.length - 1; // the last one leans, if there is room
           const gap = leans ? Math.round(tall * Math.sin((LEAN * Math.PI) / 180)) : 0;
           return (
             <li>
               <button
                 type="button"
-                class:list={['spine', tint, `bands-${bands}`]}
+                class:list={['spine', ...(cover ? ['face'] : [tint, `bands-${bands}`])]}
                 style={`--tall:${tall};--wide:${wide}` + (leans ? `;--gap:${gap};--lean:-${LEAN}deg` : '')}
                 aria-expanded={i === 0 ? 'true' : 'false'}
                 aria-controls={`book-${s}-${i}`}
               >
-                <span>{book.spine || book.title}</span>
+                {cover ? <img src={cover} alt={book.title} loading="lazy" /> : <span>{book.spine || book.title}</span>}
               </button>
             </li>
           );
@@ -119,6 +136,11 @@ function look(title: string, place: number) {
   @media (hover: hover) { .spine:hover { transform: translateY(-5px) rotate(var(--lean, 0deg)); } }
   .spine[aria-expanded='true'] { transform: translate(calc(var(--gap, 0) * -1 * var(--s)), -15px); }
   .spine:focus-visible { outline-offset: 2px; }
+
+  li:has(.face), li:has(+ li .face) { margin-right: calc(5 * var(--s)); } /* room beside a cover */
+  .face { border-radius: 2px 4px 4px 2px; background: var(--pale-cover); }
+  .face img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+  .face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--deep-harbor) 22%, transparent); }
 
   /* The lines pressed into a cloth cover */
   .bands-1::before, .bands-1::after, .bands-2::before { content: ''; position: absolute; inset-inline: 0; border-block: 1px solid currentColor; height: 5px; opacity: 0.55; }

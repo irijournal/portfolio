@@ -19,6 +19,7 @@ components:
   intro: { label: Line under the title, type: text, description: Leave it empty for no line. }
   google: { label: For Google and shared links, type: text, description: "One sentence about this page. It is not shown on the page itself." }
   link: { label: Link, type: string, description: "Paste the whole address. For a page of this website, write only its last part, like /essays/." }
+  place: { label: Place, type: number, options: { min: 1 }, description: "Optional. 1 comes first. Without a number, a new one comes last." }
   photo: { label: Photo, type: image, options: { extensions: [jpg, jpeg, png, webp, gif, avif] } }
   body:
     label: Text
@@ -104,9 +105,52 @@ content:
       - { name: empty, label: What it says while there are no posts, type: string }
       - { name: description, component: google }
 
-  - name: library
-    label: Library
+  - name: books
+    label: Books
     icon: Books01
+    type: collection
+    path: src/data/books
+    filename: "{year}{month}{day}{hour}{minute}{second}-{primary}.json"
+    create: { label: Add a book }
+    site: { path: /library/ }
+    view:
+      fields: [cover, title, shelf]
+      primary: title
+      sort: [title]
+      search: [title, by]
+      default: { sort: title, order: asc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: cover, component: photo, label: Cover, description: "Take a photo of the book from the front, and crop it to its edges. Without a cover, you see its spine." }
+      - { name: by, label: Who wrote or edited it, type: string }
+      - name: shelf
+        label: Shelf
+        type: reference
+        required: true
+        default: src/data/shelves/read-closely.json
+        description: "For a new shelf, go to Shelves first."
+        options: { collection: shelves, value: "{path}", label: "{fields.name}", search: name }
+      - { name: about, label: Publisher and year, type: string }
+      - { name: note, label: Your note, type: text }
+      - { name: spine, label: Short title for the spine, type: string, description: "Only if the title is long, and there is no cover." }
+      - { name: place, component: place }
+
+  - name: shelves
+    label: Shelves
+    icon: Bookshelf01
+    type: collection
+    path: src/data/shelves
+    filename: "{primary}.json"
+    create: { label: Add a shelf }
+    site: { path: /library/ }
+    view: { fields: [name, place], primary: name, sort: [place, name], search: [name], default: { sort: place, order: asc } }
+    fields:
+      - { name: name, label: Name of the shelf, type: string, required: true, description: "It shows on the website as soon as a book stands on it." }
+      - { name: place, component: place }
+
+  - name: library
+    label: Library page
+    icon: BookOpen01
     type: file
     path: src/data/library.json
     operations: false
@@ -114,24 +158,48 @@ content:
     fields:
       - { name: title, component: title }
       - { name: intro, component: intro }
-      - name: shelves
-        label: Shelves
+      - { name: description, component: google }
+
+  - name: films
+    label: Videos
+    icon: Youtube
+    type: collection
+    path: src/data/videos
+    filename: "{year}{month}{day}{hour}{minute}{second}.json"
+    create: { label: Add a video }
+    site: { path: /videos/ }
+    # The link comes first, because it is what you tap to open a video, and a title may be missing.
+    view: { fields: [link, title], primary: link, search: [title, by, link] }
+    fields:
+      - name: link
+        label: Link
+        type: string
+        required: true
+        description: "On YouTube, tap Share and Copy link, and paste it here. That is enough."
+        pattern: { regex: '^\s*https?://\S+\s*$', message: "Paste the whole link, starting with https" }
+      - { name: title, label: Title, type: string, description: "Leave it empty to use its title on YouTube." }
+      - { name: by, label: Who made it, type: string, description: "Leave it empty to use the name of the channel." }
+      - { name: picture, component: photo, label: Picture, description: "YouTube videos bring their own. Add one if the video is somewhere else, or if you want another." }
+      - { name: place, component: place }
+
+  - name: videos
+    label: Videos page
+    icon: Video01
+    type: file
+    path: src/data/videos.json
+    operations: false
+    site: { path: /videos/ }
+    fields:
+      - { name: title, component: title }
+      - { name: intro, component: intro }
+      - name: buttons
+        label: Buttons
         type: object
-        description: Tap a shelf to see its books. Drag to change the order.
-        list: { collapsible: { collapsed: true, summary: "{name}" } }
+        required: true
+        collapsible: { collapsed: true }
         fields:
-          - { name: name, label: Name of the shelf, type: string, required: true }
-          - name: books
-            label: Books
-            type: object
-            description: "After Add item, tap the empty row to fill it in."
-            list: { collapsible: { collapsed: true, summary: "{title}" } }
-            fields:
-              - { name: title, label: Title, type: string, required: true }
-              - { name: spine, label: Short title for the spine, type: string, description: Only if the title is long. }
-              - { name: by, label: Who wrote or edited it, type: string }
-              - { name: about, label: Publisher and year, type: string }
-              - { name: note, label: Your note, type: text }
+          - { name: close, label: Close, type: string, required: true }
+          - { name: open, label: Open on YouTube, type: string, required: true }
       - { name: description, component: google }
 
   - name: ideas
@@ -341,6 +409,7 @@ content:
         fields:
           - { name: label, label: Name, type: string, required: true }
           - { name: link, component: link, required: true }
+      - { name: credit, label: Line at the bottom, type: string, description: "On every page. Leave it empty for no line." }
       - name: colours
         label: Colours
         type: object

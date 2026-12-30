@@ -51,6 +51,9 @@ const iconImage = icon && (await getImage({ src: icon, width: 96, height: 96, fi
   <body>
     <Menu />
     <main><slot /></main>
-    <Scene />
+    <footer>
+      <Scene />
+      {site.credit && <p class="credit">{site.credit}</p>}
+    </footer>
   </body>
 </html>

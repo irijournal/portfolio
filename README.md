@@ -1,18 +1,32 @@
 # Deeksha Tyagi’s website
 
-A small, quiet site: essays, a blog, a library, ideas drawn as pictures, a sticker board, work and contact.
+A small, quiet site: essays, a blog, a library, videos, ideas drawn as pictures, a sticker board, work and contact.
 
 ## Change something
 
 Everything on the site is changed in [Pages CMS](https://app.pagescms.org).
 
 1. Sign in with GitHub and open `irijournal/portfolio`. If it is not in the list, give Pages CMS access to this repository.
-2. Pick what to change on the left. Books are under **Library**, roles and talks under **Work**, links under **Contact**.
+2. Pick what to change on the left. Roles and talks are under **Work**, links under **Contact**.
 3. Change it and press **Save**. The site updates itself in a minute or two.
 
-**New pages** makes a page of your own. **Site settings** has your name, the menu and the colours. To let someone else edit, invite them under **Collaborators**.
+**New pages** makes a page of your own. **Site settings** has your name, the menu, the colours and the line at the bottom. To let someone else edit, invite them under **Collaborators**.
 
 Photos are kept in this repository, which is public. On an iPhone, turn off **Location** under **Options** when you pick one.
+
+## Add a book
+
+1. Open **Books** and press **+**.
+2. Write the title. Under **Cover**, tap **Upload** and pick a photo of the front.
+3. Choose its shelf, add a note if you like, and press **Create entry**.
+
+To give a cover to a book that is already there, tap it in the list. A book without a cover shows its spine. New shelves are made under **Shelves**.
+
+## Add a video
+
+1. On YouTube, tap **Share**, then **Copy link**.
+2. In Pages CMS, open **Videos** and press **+**.
+3. Paste the link and press **Create entry**. The title, the channel and the picture come from YouTube.
 
 ## Write a blog post
 
@@ -55,7 +69,7 @@ npm install
 npm run dev
 ```
 
-The words are in `src/data`, the blog in `src/content/blog`, new pages in `src/content/pages` and the photos in `src/uploads`. `.pages.yml` describes the forms in Pages CMS.
+The words are in `src/data`, with a file for each book, shelf and video. The blog is in `src/content/blog`, new pages in `src/content/pages` and the photos in `src/uploads`. `.pages.yml` describes the forms in Pages CMS.
 
 ## Thanks
 
