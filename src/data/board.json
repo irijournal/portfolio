@@ -1,6 +1,7 @@
 {
   "title": "Board",
   "stickers": "/uploads/board.json",
+  "mailbox": "3219ddfcef752832393165f155b917fd",
   "buttons": {
     "photo": "Add a photo",
     "words": "Add words",

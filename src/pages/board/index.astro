@@ -9,7 +9,7 @@ const { title, intro, description, buttons, messages } = board;
 
 // Where Send delivers. FormSubmit gives a code that stands for the owner's email address, so the address itself
 // is nowhere on the site. Without a code, Send opens the visitor's own share menu instead (Mail, WhatsApp, Save).
-const mailbox = /^[\w-]+$/.test(board.mailbox) ? `https://formsubmit.co/ajax/${board.mailbox}` : '';
+const mailbox = /^[\w-]+$/.test(board.mailbox) ? `https://formsubmit.co/${board.mailbox}` : '';
 
 // The pictures inside the stickers' file become files of their own (see [id].webp.ts), so the page itself stays light.
 const all = await stickers();

@@ -104,14 +104,18 @@ export async function share(file) {
 }
 
 // Hands the picture to FormSubmit, which emails it on. Answers whether it was taken.
+// This is its address for ordinary forms: the one for scripts (/ajax/) quietly leaves files out of the email.
 export async function post(to, picture, from, signal) {
+  const here = location.origin + location.pathname; // FormSubmit comes back here once it has taken the letter
   const letter = new FormData();
+  letter.append('_next', here);
+  letter.append('_captcha', 'false');
   letter.append('_subject', `${from || 'Someone'} made something on your board`);
   letter.append('name', from || 'Someone');
   letter.append('attachment', asFile(picture));
   try {
-    const response = await fetch(to, { method: 'POST', body: letter, headers: { Accept: 'application/json' }, signal });
-    return String((await response.json()).success) === 'true';
+    const response = await fetch(to, { method: 'POST', body: letter, signal });
+    return response.ok && response.url === here;
   } catch (error) {
     console.warn(error);
     return false;
