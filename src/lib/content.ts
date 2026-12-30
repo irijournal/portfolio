@@ -35,7 +35,7 @@ export const blog = z.object({ ...page, empty: text }).parse(blogFile);
 
 const shelves = folder(import.meta.glob('../data/shelves/*.json', { eager: true, import: 'default' }), { name: text });
 const books = folder(import.meta.glob('../data/books/*.json', { eager: true, import: 'default' }), {
-  title: text, cover: text, by: text, shelf: text, about: text, note: text, spine: text,
+  title: text, cover: text, side: text, by: text, shelf: text, about: text, note: text, spine: text,
 }).map((book) => ({ ...book, shelf: shelves.find(({ id }) => book.shelf.endsWith(`/${id}.json`)) }));
 
 export const library = {

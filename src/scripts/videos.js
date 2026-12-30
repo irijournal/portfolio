@@ -1,4 +1,5 @@
-// A sky of videos without an edge. Drag it, scroll it, or use the arrow keys. The nearest video is the largest.
+// A sky of videos without an edge. Drag it, scroll it, or use the arrow keys.
+// The nearest video is the largest, and when you let go it comes to the middle by itself.
 const field = document.querySelector('.field');
 const list = field?.querySelector('ul');
 const videos = list ? [...list.children] : [];
@@ -10,6 +11,15 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 // Column c, row r. Each column starts half a row lower than the last, like a honeycomb.
 let wide, across, down, reach, middle, land;
 const spot = (c, r) => ({ x: c * across, y: (r + c / 2) * down });
+
+// The spot nearest to a point. Halfway between two rows it takes the one that keeps a walk to the side level.
+function nearest({ x, y }) {
+  const [a, b] = [Math.floor(x / across), Math.ceil(x / across)].map((c) => {
+    const place = spot(c, Math.round(y / down - c / 2 + (c % 2 ? 0.01 : -0.01)));
+    return { ...place, far: Math.hypot(place.x - x, place.y - y) };
+  });
+  return a.far < b.far ? a : b;
+}
 
 // Neighbours are different videos, as soon as there are three.
 const HOP = Math.max(2, Math.round(videos.length * 0.382));
@@ -29,9 +39,9 @@ function measure() {
 /* ---------- Drawing ---------- */
 
 const at = { x: 0, y: 0 }; // the point of the sky that is in the middle of the screen
-const goal = { x: 0, y: 0 }; // where it is going
-const speed = { x: 0, y: 0 }; // px per second, after a finger lets go
-let lag = 0; // seconds it takes to come near the goal
+const speed = { x: 0, y: 0 }; // px per second
+const goal = { x: 0, y: 0 }; // where a soft spring pulls it
+let pull = 0; // how strong the spring is
 let running = false;
 let finger = null;
 
@@ -80,34 +90,48 @@ let last = 0;
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  for (const way of ['x', 'y']) {
-    goal[way] += speed[way] * dt;
-    speed[way] *= Math.exp(-dt / 0.32);
-    at[way] += (goal[way] - at[way]) * (lag ? 1 - Math.exp(-dt / lag) : 1);
+  if (!finger) {
+    const fade = Math.exp(-pull * dt);
+    for (const way of ['x', 'y']) {
+      const gap = at[way] - goal[way];
+      const rush = speed[way] + pull * gap;
+      at[way] = goal[way] + (gap + rush * dt) * fade;
+      speed[way] = (speed[way] - pull * rush * dt) * fade;
+    }
+    if (Math.hypot(goal.x - at.x, goal.y - at.y) < 0.3 && Math.hypot(speed.x, speed.y) < 4) halt(goal);
   }
-  if (Math.hypot(speed.x, speed.y) < 8) speed.x = speed.y = 0;
-  if (!speed.x && !speed.y && Math.hypot(goal.x - at.x, goal.y - at.y) < 0.2) Object.assign(at, goal);
-  running = Boolean(finger || speed.x || speed.y || at.x !== goal.x || at.y !== goal.y);
+  running = Boolean(finger || at.x !== goal.x || at.y !== goal.y);
   draw();
   if (running) requestAnimationFrame(tick);
 }
-function move(slowness = 0) {
-  lag = still.matches ? 0 : slowness;
+function halt(place) {
+  for (const way of ['x', 'y']) { at[way] = goal[way] = place[way]; speed[way] = 0; }
+}
+function wake() {
   if (running) return;
   running = true;
   last = performance.now();
   requestAnimationFrame(tick);
 }
-const stop = () => { speed.x = speed.y = 0; Object.assign(goal, at); };
+function go({ x, y }, strength) {
+  clearTimeout(rest);
+  Object.assign(goal, { x, y });
+  pull = strength;
+  if (still.matches) halt(goal);
+  wake();
+}
 
+let rest; // waits for the wheel to stop
+// A drag can also begin on the sun or the crane, because they stand in front of the sky.
 let dragged = -1000; // when the last drag ended, because a click comes right after it
-field?.addEventListener('pointerdown', (event) => {
-  if (finger || event.button) return;
-  stop();
+document.addEventListener('pointerdown', (event) => {
+  if (!field || finger || event.button || !event.target.closest('.field, .scene')) return;
+  clearTimeout(rest);
+  halt(at);
   const { clientX: x, clientY: y, timeStamp: time } = event;
   finger = { id: event.pointerId, x, y, trail: [{ x, y, time }], moving: false };
 });
-field?.addEventListener('pointermove', (event) => {
+document.addEventListener('pointermove', (event) => {
   if (event.pointerId !== finger?.id) return;
   const { clientX: x, clientY: y, timeStamp: time } = event;
   if (!finger.moving) {
@@ -116,29 +140,33 @@ field?.addEventListener('pointermove', (event) => {
     field.setPointerCapture(finger.id);
     field.classList.add('held');
   }
-  goal.x -= x - finger.x;
-  goal.y -= y - finger.y;
+  halt({ x: at.x - (x - finger.x), y: at.y - (y - finger.y) });
   Object.assign(finger, { x, y });
   finger.trail = [...finger.trail, { x, y, time }].slice(-5);
-  move();
+  wake();
 });
 function letGo(event) {
   if (event.pointerId !== finger?.id) return;
   const { trail, moving } = finger;
   finger = null;
   field.classList.remove('held');
-  if (!moving) return;
-  dragged = event.timeStamp;
+  if (moving) dragged = event.timeStamp;
+  if (still.matches) return;
   // The last few places the finger was say how fast it went, unless it rested before it let go.
-  const first = trail[0];
-  if (event.type === 'pointercancel' || still.matches || event.timeStamp - trail.at(-1).time > 100) return;
-  const passed = Math.max(16, event.timeStamp - first.time) / 1000;
-  speed.x = (first.x - event.clientX) / passed;
-  speed.y = (first.y - event.clientY) / passed;
-  move();
+  const passed = Math.max(16, event.timeStamp - trail[0].time) / 1000;
+  if (moving && event.type === 'pointerup' && event.timeStamp - trail.at(-1).time < 100) {
+    speed.x = (trail[0].x - event.clientX) / passed;
+    speed.y = (trail[0].y - event.clientY) / passed;
+  }
+  go(nearest({ x: at.x + speed.x * 0.3, y: at.y + speed.y * 0.3 }), 6);
 }
-field?.addEventListener('pointerup', letGo);
-field?.addEventListener('pointercancel', letGo);
+document.addEventListener('pointerup', letGo);
+document.addEventListener('pointercancel', letGo);
+document.addEventListener('click', (event) => {
+  if (event.timeStamp - dragged > 80) return;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
 field?.addEventListener('dragstart', (event) => event.preventDefault());
 
 field?.addEventListener('wheel', (event) => {
@@ -146,10 +174,13 @@ field?.addEventListener('wheel', (event) => {
   event.preventDefault();
   const step = event.deltaMode ? 32 : 1;
   const sideways = event.shiftKey && !event.deltaX;
-  goal.x += (sideways ? event.deltaY : event.deltaX) * step;
-  goal.y += (sideways ? 0 : event.deltaY) * step;
-  speed.x = speed.y = 0;
-  move(0.07);
+  const x = (sideways ? event.deltaY : event.deltaX) * step;
+  const y = (sideways ? 0 : event.deltaY) * step;
+  go({ x: goal.x + x, y: goal.y + y }, 18);
+  if (still.matches) return;
+  // One click of a mouse wheel is less than halfway to the next video, so lean the way it went.
+  const lean = (0.4 * down) / Math.max(1, Math.hypot(x, y));
+  rest = setTimeout(() => go(nearest({ x: goal.x + x * lean, y: goal.y + y * lean }), 6), 160);
 }, { passive: false });
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -158,10 +189,7 @@ document.addEventListener('keydown', (event) => {
   if (!field || !way || player.open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.target !== document.body && !field.contains(event.target)) return;
   event.preventDefault();
-  speed.x = speed.y = 0;
-  goal.x += way[0] * across;
-  goal.y += way[1] * down;
-  move(0.13);
+  go(nearest({ x: goal.x + way[0] * across, y: goal.y + way[1] * down }), 9);
 });
 
 // Tab goes through the list, and the sky brings each video to the middle.
@@ -179,10 +207,8 @@ list?.addEventListener('focusin', (event) => {
       if (!best || far < best.far) best = { ...place, far };
     }
   }
-  speed.x = speed.y = 0;
-  Object.assign(goal, { x: best.x, y: best.y });
   field.scrollTo(0, 0);
-  move(0.16);
+  go(best, 7);
 });
 
 /* ---------- Playing ---------- */
@@ -220,7 +246,6 @@ player?.addEventListener('close', () => screen.replaceChildren());
 player?.addEventListener('click', (event) => { if (event.target === player) player.close(); });
 
 field?.addEventListener('click', (event) => {
-  if (event.timeStamp - dragged < 80) return event.preventDefault();
   const link = event.target.closest('a');
   if (!link?.dataset.play || event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
@@ -235,8 +260,12 @@ if (videos.length) {
   field.append(sky);
   measure();
   // It drifts in from the side, so you can see that it moves.
-  if (!still.matches) Object.assign(at, { x: across * 0.5, y: down * -0.22 });
-  draw();
-  move(0.28);
-  new ResizeObserver(() => { measure(); draw(); }).observe(field);
+  Object.assign(at, { x: across * 0.5, y: down * -0.22 });
+  go(goal, 4);
+  new ResizeObserver(() => {
+    const [w, h] = [across, down];
+    measure();
+    for (const place of [at, goal]) { place.x *= across / w; place.y *= down / h; }
+    draw();
+  }).observe(field);
 }

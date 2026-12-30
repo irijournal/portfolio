@@ -55,7 +55,7 @@ const all = await videos();
   .field::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 34px; background: linear-gradient(var(--ground), transparent); pointer-events: none; }
   main:has(.field) + footer { margin-top: calc(-200px * var(--k)); --k: 1; }
   main:has(.field) + footer .scene { margin-top: 0; }
-  main:has(.field) + footer .scene > * { z-index: 2; }
+  main:has(.field) + footer .scene > * { z-index: 2; touch-action: pinch-zoom; }
   @media (min-width: 640px) { .field, main:has(.field) + footer { --k: 1.2; } }
   @media (min-width: 1000px) { .field, main:has(.field) + footer { --k: 1.4; } }
   @media (min-width: 1500px) { .field, main:has(.field) + footer { --k: 1.65; } }

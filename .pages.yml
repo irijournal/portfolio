@@ -121,7 +121,8 @@ content:
       default: { sort: title, order: asc }
     fields:
       - { name: title, label: Title, type: string, required: true }
-      - { name: cover, component: photo, label: Cover, description: "Take a photo of the book from the front, and crop it to its edges. Without a cover, you see its spine." }
+      - { name: cover, component: photo, label: Front cover, description: "A photo of the front, cropped to its edges. With only this one, the book faces you." }
+      - { name: side, component: photo, label: Side cover, description: "A photo of its side, cropped to its edges. With both, the book stands sideways, and turns to show its front when you tap it." }
       - { name: by, label: Who wrote or edited it, type: string }
       - name: shelf
         label: Shelf
@@ -132,7 +133,7 @@ content:
         options: { collection: shelves, value: "{path}", label: "{fields.name}", search: name }
       - { name: about, label: Publisher and year, type: string }
       - { name: note, label: Your note, type: text }
-      - { name: spine, label: Short title for the spine, type: string, description: "Only if the title is long, and there is no cover." }
+      - { name: spine, label: Short title for the spine, type: string, description: "Only if the title is long, and there are no photos." }
       - { name: place, component: place }
 
   - name: shelves

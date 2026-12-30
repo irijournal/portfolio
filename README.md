@@ -17,10 +17,10 @@ Photos are kept in this repository, which is public. On an iPhone, turn off **Lo
 ## Add a book
 
 1. Open **Books** and press **+**.
-2. Write the title. Under **Cover**, tap **Upload** and pick a photo of the front.
+2. Write the title. Under **Front cover** and **Side cover**, tap **Upload** and pick a photo. Both are optional.
 3. Choose its shelf, add a note if you like, and press **Create entry**.
 
-To give a cover to a book that is already there, tap it in the list. A book without a cover shows its spine. New shelves are made under **Shelves**.
+To add photos to a book that is already there, tap it in the list. With only its front, a book faces you. With its side too, it stands sideways and turns when you tap it. New shelves are made under **Shelves**.
 
 ## Add a video
 

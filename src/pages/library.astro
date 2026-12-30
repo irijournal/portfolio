@@ -23,20 +23,30 @@ function look(title: string, place: number) {
   return { tall, wide, tint: TINTS[place % TINTS.length], bands: hash % 3 };
 }
 
-// A book with a cover stands with its face to you.
+// A book with photos. With only its cover, it faces you. With its side, it stands like the others,
+// and with both, it turns around to show its cover when you take it out.
 const WIDEST = 214;
-async function face(path: string, title: string) {
-  const photo = await picture(path);
-  if (!photo) return;
-  const ratio = photo.width / photo.height;
-  const tall = Math.round(Math.min(188 + ([...title].length % 4) * 9, WIDEST / ratio));
-  const image = await getImage({ src: photo, width: Math.min(480, photo.width), format: 'webp', quality: 82 });
-  return { tall, wide: Math.round(tall * ratio), cover: image.src };
+async function photos({ title, cover, side }: { title: string; cover: string; side: string }) {
+  const [front, spine] = await Promise.all([picture(cover), picture(side)]);
+  if (!front && !spine) return { front: '', side: '', face: 0, lying: false };
+  const ratio = front ? front.width / front.height : 0;
+  const tall = Math.round(Math.min(188 + ([...title].length % 4) * 9, ratio ? WIDEST / ratio : WIDEST));
+  const face = Math.round(tall * ratio);
+  const small = async (photo?: ImageMetadata) => {
+    if (!photo) return '';
+    const width = Math.round(Math.min(photo.width, 480, (480 * photo.width) / photo.height));
+    return (await getImage({ src: photo, width, format: 'webp', quality: 82 })).src;
+  };
+  const images = { front: await small(front), side: await small(spine) };
+  if (!spine) return { ...images, tall, face, lying: false, wide: face };
+  const lying = spine.width > spine.height; // people often photograph a spine while the book lies down
+  const slim = lying ? spine.height / spine.width : spine.width / spine.height;
+  return { ...images, tall, face, lying, wide: Math.round(Math.min(90, Math.max(28, tall * slim))) };
 }
 
 const shelves = await Promise.all(library.shelves.map(async ({ name, books }, s) => ({
   name,
-  books: await Promise.all(books.map(async (book, i) => ({ ...book, ...look(book.spine || book.title, i + s * 2), cover: '', ...(await face(book.cover, book.title)) }))),
+  books: await Promise.all(books.map(async (book, i) => ({ ...book, ...look(book.spine || book.title, i + s * 2), ...(await photos(book)) }))),
 })));
 ---
 
@@ -51,19 +61,26 @@ const shelves = await Promise.all(library.shelves.map(async ({ name, books }, s)
       {name && <h2>{name}</h2>}
       <ul class="books">
         {books.map((book, i) => {
-          const { tall, wide, tint, bands, cover } = book;
-          const leans = roomy && !cover && i > 0 && i === books.length - 1; // the last one leans, if there is room
+          const { tall, wide, tint, bands, front, side, face, lying } = book;
+          const leans = roomy && !front && !side && i > 0 && i === books.length - 1; // the last one leans, if there is room
           const gap = leans ? Math.round(tall * Math.sin((LEAN * Math.PI) / 180)) : 0;
           return (
             <li>
               <button
                 type="button"
-                class:list={['spine', ...(cover ? ['face'] : [tint, `bands-${bands}`])]}
-                style={`--tall:${tall};--wide:${wide}` + (leans ? `;--gap:${gap};--lean:-${LEAN}deg` : '')}
+                class:list={['spine', !front && !side && [tint, `bands-${bands}`], front && !side && 'face', front && side && 'turns']}
+                style={`--tall:${tall};--wide:${wide};--face:${face}` + (leans ? `;--gap:${gap};--lean:-${LEAN}deg` : '')}
                 aria-expanded={i === 0 ? 'true' : 'false'}
                 aria-controls={`book-${s}-${i}`}
               >
-                {cover ? <img src={cover} alt={book.title} loading="lazy" /> : <span>{book.spine || book.title}</span>}
+                {side && (
+                  <span class="box">
+                    <img class:list={['side', { lying }]} src={side} alt={book.title} loading="lazy" />
+                    {front && <img class="front" src={front} alt="" loading="lazy" />}
+                  </span>
+                )}
+                {front && !side && <img src={front} alt={book.title} loading="lazy" />}
+                {!front && !side && <span class="name">{book.spine || book.title}</span>}
               </button>
             </li>
           );
@@ -85,18 +102,32 @@ const shelves = await Promise.all(library.shelves.map(async ({ name, books }, s)
 </Base>
 
 <script>
-  // One book per shelf is out at a time.
+  // One book per shelf is out at a time. Tap it again, and it goes back.
   for (const shelf of document.querySelectorAll('.shelf')) {
     const spines = [...shelf.querySelectorAll<HTMLButtonElement>('.spine')];
     shelf.addEventListener('click', (event) => {
       const picked = (event.target as Element).closest('.spine');
       if (!picked) return;
+      const out = picked.getAttribute('aria-expanded') !== 'true';
       for (const spine of spines) {
-        spine.setAttribute('aria-expanded', String(spine === picked));
-        document.getElementById(spine.getAttribute('aria-controls')!)!.classList.toggle('open', spine === picked);
+        const on = out && spine === picked;
+        spine.setAttribute('aria-expanded', String(on));
+        document.getElementById(spine.getAttribute('aria-controls')!)!.classList.toggle('open', on);
       }
     });
   }
+
+  // A book that turns around needs room for its cover, so near the end of the shelf it moves to the left.
+  const turning = [...document.querySelectorAll<HTMLButtonElement>('.turns')];
+  function makeRoom() {
+    for (const book of turning) {
+      const cover = book.querySelector<HTMLElement>('.front')!;
+      const room = book.closest('.books')!.getBoundingClientRect().right - book.parentElement!.getBoundingClientRect().left;
+      book.style.setProperty('--shift', `${Math.min(0, room - book.offsetWidth * 0.31 - cover.offsetWidth * 0.95)}px`);
+    }
+  }
+  makeRoom();
+  addEventListener('resize', makeRoom);
 </script>
 
 <style>
@@ -132,7 +163,7 @@ const shelves = await Promise.all(library.shelves.map(async ({ name, books }, s)
     transition: transform 0.28s cubic-bezier(0.3, 1.3, 0.6, 1);
     -webkit-tap-highlight-color: transparent;
   }
-  .spine span { max-height: calc((var(--tall) - 40) * var(--s)); writing-mode: vertical-rl; font-size: calc(18 * var(--s)); line-height: 1.18; text-align: center; text-wrap: balance; }
+  .name { max-height: calc((var(--tall) - 40) * var(--s)); writing-mode: vertical-rl; font-size: calc(18 * var(--s)); line-height: 1.18; text-align: center; text-wrap: balance; }
   @media (hover: hover) { .spine:hover { transform: translateY(-5px) rotate(var(--lean, 0deg)); } }
   .spine[aria-expanded='true'] { transform: translate(calc(var(--gap, 0) * -1 * var(--s)), -15px); }
   .spine:focus-visible { outline-offset: 2px; }
@@ -141,6 +172,17 @@ const shelves = await Promise.all(library.shelves.map(async ({ name, books }, s)
   .face { border-radius: 2px 4px 4px 2px; background: var(--pale-cover); }
   .face img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
   .face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--deep-harbor) 22%, transparent); }
+
+  /* A photo of the side, and the cover hinged behind it */
+  .box { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform-origin: 0 50%; transition: transform 0.6s cubic-bezier(0.3, 1.1, 0.5, 1); }
+  .side, .front { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; }
+  .side { border-radius: 2px; transition: filter 0.6s; }
+  .lying { width: calc(var(--tall) * var(--s)); height: calc(var(--wide) * var(--s)); transform: translateX(calc(var(--wide) * var(--s))) rotate(90deg); transform-origin: 0 0; }
+  .front { left: 100%; width: calc(var(--face) * var(--s)); border-radius: 0 4px 4px 0; background: var(--pale-cover); transform: rotateY(90deg); transform-origin: 0 50%; }
+  .turns { perspective: 1000px; }
+  .turns[aria-expanded='true'] { z-index: 1; transform: translate(var(--shift, 0), -15px); }
+  .turns[aria-expanded='true'] .box { transform: rotateY(-72deg); }
+  .turns[aria-expanded='true'] .side { filter: brightness(0.8); }
 
   /* The lines pressed into a cloth cover */
   .bands-1::before, .bands-1::after, .bands-2::before { content: ''; position: absolute; inset-inline: 0; border-block: 1px solid currentColor; height: 5px; opacity: 0.55; }
@@ -163,5 +205,5 @@ const shelves = await Promise.all(library.shelves.map(async ({ name, books }, s)
   .notes h3 + p { margin-top: 2px; }
 
   @media (min-width: 900px) { .shelf { --s: 1.2px; } }
-  @media (prefers-reduced-motion: reduce) { .spine { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .spine, .box, .side { transition: none; } }
 </style>
