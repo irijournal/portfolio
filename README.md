@@ -8,7 +8,7 @@ Everything on the site is changed in [Pages CMS](https://app.pagescms.org).
 
 1. Sign in with GitHub and open `irijournal/portfolio`. If it is not in the list, give Pages CMS access to this repository.
 2. Pick what to change on the left. Roles and talks are under **Work**, links under **Contact**.
-3. Change it and press **Save**. The site updates itself in a minute or two.
+3. Change it and press **Save**. The site updates itself about five minutes after your last save. In a hurry? Open **Go live now**, write a word and save.
 
 **New pages** makes a page of your own. **Site settings** has your name, the menu, the colours and the line at the bottom. To let someone else edit, invite them under **Collaborators**.
 
@@ -52,13 +52,25 @@ In Pages CMS, open **Board** and look at **Mailbox code**.
 
 ## Go live
 
-1. In this repository on GitHub, open **Settings**, then **Pages**.
-2. Under **Source**, choose **GitHub Actions**.
-3. Every change now goes live by itself. The **Actions** tab shows each one: a green tick means it worked.
+The site has two addresses, and every save reaches both by itself. Only the repository’s default branch goes live (the one GitHub opens first).
 
-Only the repository’s default branch goes live (the one GitHub opens first). Other branches are built as a check.
+**[Netlify](https://app.netlify.com)** has the one to share. To set it up:
 
-To use your own address, fill in **Custom domain** on the same page. Then write it after `url:` in `.pages.yml` too, so the links in Pages CMS open the right page.
+1. Sign in with GitHub. Choose **Add new project**, then **Import an existing project**, then **GitHub**.
+2. Pick `portfolio`. If it is not in the list, press **Configure the Netlify app on GitHub** and give it this repository.
+3. Give it a name and press **Deploy**. Leave everything else as it is, because `netlify.toml` fills it in.
+
+The free plan has room for about 20 updates a month. When they are used up, Netlify switches the whole site off until the next month. So this is how updates are saved up:
+
+- Saves made close together go live as one update, about five minutes after the last one.
+- After 10 updates in 30 days, the next ones are at least four days apart. A save that has to wait goes live with the first save after that. **Go live now** in Pages CMS sends it right away.
+- After 16 updates in 30 days, everything waits until there is room again.
+
+On Netlify, **Deploys** says why a save is waiting. `/updates.txt` on the site lists the updates, and the numbers are in `netlify.toml`.
+
+**GitHub Pages** has no such limit and shows every save in a minute or two, so it is the quick way to look at a change. It is set up under **Settings**, then **Pages**, with **GitHub Actions** as the **Source**. The **Actions** tab shows each update: a green tick means it worked.
+
+To use your own address, add it on Netlify under **Domain management**. Then write it after `url:` in `.pages.yml` too, so the links in Pages CMS open the right page.
 
 ## Run it on a laptop
 

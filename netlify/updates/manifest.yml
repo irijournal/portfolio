@@ -1,0 +1,6 @@
+name: updates
+inputs:
+  - name: quiet
+  - name: quick
+  - name: spread
+  - name: most

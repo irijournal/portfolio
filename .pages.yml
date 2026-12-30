@@ -1,5 +1,5 @@
 # The forms you see in Pages CMS. Sign in at https://app.pagescms.org with GitHub and open this repository.
-# Saving a form commits it here, and the website rebuilds itself in a minute or two.
+# Saving a form commits it here, and the website rebuilds itself. "Go live" in README.md says how soon.
 
 settings:
   site:
@@ -432,3 +432,12 @@ content:
         fields:
           - { name: title, label: Big line, type: string, required: true }
           - { name: link, label: Link back home, type: string, required: true }
+
+  - name: go-live
+    label: Go live now
+    icon: Rocket01
+    type: file
+    path: netlify/now.json
+    operations: false
+    fields:
+      - { name: note, label: What is new, type: string, description: "What you save goes live by itself, about five minutes after your last save. In a hurry? Write a word here and press Save." }
