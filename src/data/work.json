@@ -77,7 +77,7 @@
       ]
     },
     {
-      "name": "Talks",
+      "name": "Conferences and Papers",
       "items": [
         {
           "what": "Camatkāra against Spectacle",
@@ -110,36 +110,6 @@
         {
           "what": "Victorian Puritanism and the Colonial Regulation of Indian Women’s Sexuality",
           "detail": "Miranda House, with Shwetank Awasthi, Mar 2024"
-        }
-      ]
-    },
-    {
-      "name": "Films",
-      "items": [
-        {
-          "what": "Asha Sahay",
-          "detail": "Prachyam",
-          "link": "https://prachyam.com/video/video-asha-sahay"
-        },
-        {
-          "what": "Kameng: The War for Arunachal",
-          "detail": "Prachyam",
-          "link": "https://prachyam.com/video/kameng-the-war-for-arunachal"
-        },
-        {
-          "what": "Guru Shishya Parampara",
-          "detail": "Prachyam",
-          "link": "https://www.youtube.com/watch?v=FJKPPIAxZOM"
-        },
-        {
-          "what": "The Sacred Legacy of the Janeu",
-          "detail": "Prachyam",
-          "link": "https://youtu.be/z9aNgZ5-Zxg"
-        },
-        {
-          "what": "Ami Ganatra in Varanasi: Tales from the Ghats",
-          "detail": "Prachyam",
-          "link": "https://youtu.be/vgymyStsL9Q"
         }
       ]
     },
@@ -184,16 +154,8 @@
           "detail": "2022"
         },
         {
-          "what": "All India Rank 1, CUET UG for JNU",
-          "detail": "2023"
-        },
-        {
           "what": "Finalist, Policy Case Competition on AI in Governance",
           "detail": "Top 12 of more than 900 teams, Hindu College and Google Gemini"
-        },
-        {
-          "what": "HPAIR conference, Harvard University",
-          "detail": "Selected, 2026"
         }
       ]
     }
