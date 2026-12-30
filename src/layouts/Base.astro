@@ -9,8 +9,8 @@ import { home, site } from '../lib/content';
 import { picture } from '../lib/pictures';
 import { at } from '../lib/site';
 
-interface Props { title?: string; description?: string }
-const { title, description } = Astro.props;
+interface Props { title?: string; description?: string; scene?: boolean }
+const { title, description, scene = true } = Astro.props;
 const fullTitle = title ? `${title} – ${site.name}` : site.name;
 const about = description || home.description;
 const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
@@ -52,7 +52,7 @@ const iconImage = icon && (await getImage({ src: icon, width: 96, height: 96, fi
     <Menu />
     <main><slot /></main>
     <footer>
-      <Scene />
+      {scene && <Scene />}
       {site.credit && <p class="credit">{site.credit}</p>}
     </footer>
   </body>

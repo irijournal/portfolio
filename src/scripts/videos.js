@@ -9,7 +9,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 /* ---------- Where everything hangs ---------- */
 
 // Column c, row r. Each column starts half a row lower than the last, like a honeycomb.
-let wide, across, down, reach, middle, land;
+let wide, across, down, reach, middle;
+const SMALL = 0.58; // the size of a video that is far away
 const spot = (c, r) => ({ x: c * across, y: (r + c / 2) * down });
 
 // The spot nearest to a point. Halfway between two rows it takes the one that keeps a walk to the side level.
@@ -26,14 +27,15 @@ const HOP = Math.max(2, Math.round(videos.length * 0.382));
 const which = (c, r) => (((r + c * HOP) % videos.length) + videos.length) % videos.length;
 
 function measure() {
-  const free = field.clientHeight - 78 * parseFloat(getComputedStyle(field).getPropertyValue('--k')); // above the meadow
-  wide = Math.round(Math.max(170, Math.min(380, field.clientWidth * 0.66, (free - 90) * 1.7)));
+  const { clientWidth, clientHeight } = field;
+  wide = Math.round(Math.max(170, Math.min(380, clientWidth * 0.66, (clientHeight - 90) * 1.7)));
   field.style.setProperty('--w', `${wide}px`);
   across = wide * 0.89;
   down = (wide * 9) / 16 + 128;
   reach = down * 1.05;
-  middle = { x: field.clientWidth / 2, y: Math.max((wide * 9) / 32 + 30, free / 2 - 42) };
-  land = free - 6;
+  middle = { x: clientWidth / 2, y: Math.max((wide * 9) / 32 + 30, clientHeight / 2 - 42) }; // 42 is half of the words
+  const strip = clientHeight - middle.y - down + ((wide * 9) / 32) * SMALL; // how much of the next row shows at the bottom
+  if (strip > 0 && strip < 40) down += strip; // a thin strip looks like a stain
 }
 
 /* ---------- Drawing ---------- */
@@ -46,7 +48,6 @@ let running = false;
 let finger = null;
 
 const tiles = new Map();
-const SMALL = 0.58;
 const smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 
 function hang(c, r) {
@@ -64,7 +65,7 @@ function draw() {
   let near = null;
   for (let c = Math.ceil((at.x - middle.x - wide / 2) / across); c * across < at.x - middle.x + field.clientWidth + wide / 2; c++) {
     const top = at.y - middle.y - above - 100; // 100 is for the words under a picture
-    for (let r = Math.ceil(top / down - c / 2); (r + c / 2) * down < at.y - middle.y + land + above * SMALL; r++) {
+    for (let r = Math.ceil(top / down - c / 2); (r + c / 2) * down < at.y - middle.y + field.clientHeight + above * SMALL; r++) {
       const key = `${c},${r}`;
       const { x, y } = spot(c, r);
       const far = Math.hypot(x - at.x, y - at.y);
@@ -122,10 +123,9 @@ function go({ x, y }, strength) {
 }
 
 let rest; // waits for the wheel to stop
-// A drag can also begin on the sun or the crane, because they stand in front of the sky.
 let dragged = -1000; // when the last drag ended, because a click comes right after it
 document.addEventListener('pointerdown', (event) => {
-  if (!field || finger || event.button || !event.target.closest('.field, .scene')) return;
+  if (!field || finger || event.button || !event.target.closest('.field')) return;
   clearTimeout(rest);
   halt(at);
   const { clientX: x, clientY: y, timeStamp: time } = event;
