@@ -1,5 +1,6 @@
 {
   "title": "Gitanjali",
+  "cover": "/uploads/img-2060.jpeg",
   "by": "Rabindranath Tagore",
   "shelf": "src/data/shelves/read-closely.json",
   "note": "The subject of my monograph."
